@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MBA CAKE WALE design tokens
+   Royal Gold · Warm Cream · Elegant Orange · White · Dark Chocolate Brown
+   ───────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --font-display: var(--font-fraunces), "Georgia", serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  /* Royal Gold */
+  --color-gold-50: #fdf9ef;
+  --color-gold-100: #f8efd6;
+  --color-gold-200: #efdcaa;
+  --color-gold-300: #e2c475;
+  --color-gold-400: #d4ab4a;
+  --color-gold-500: #c69a2c;
+  --color-gold-600: #a77d20;
+  --color-gold-700: #84611c;
+  --color-gold-800: #6b4f1c;
+
+  /* Warm Cream */
+  --color-cream-50: #fffdf8;
+  --color-cream-100: #fcf7ee;
+  --color-cream-200: #f7eddc;
+  --color-cream-300: #efdfc4;
+  --color-cream-400: #e3cca6;
+
+  /* Elegant Orange */
+  --color-orange-50: #fef5ee;
+  --color-orange-100: #fde6d4;
+  --color-orange-200: #f9c9a6;
+  --color-orange-300: #f4a670;
+  --color-orange-400: #ec8845;
+  --color-orange-500: #e07436;
+  --color-orange-600: #c25a1e;
+  --color-orange-700: #9c4516;
+  --color-orange-800: #7c3816;
+
+  /* Dark Chocolate Brown */
+  --color-cocoa-50: #f7f1ed;
+  --color-cocoa-100: #ebdfd6;
+  --color-cocoa-200: #d5bfae;
+  --color-cocoa-300: #b39580;
+  --color-cocoa-400: #8f6d57;
+  --color-cocoa-500: #6e4f3c;
+  --color-cocoa-600: #573c2c;
+  --color-cocoa-700: #452e21;
+  --color-cocoa-800: #3a2416;
+  --color-cocoa-900: #2a190f;
+  --color-cocoa-950: #1c100a;
+
+  --shadow-soft: 0 1px 2px rgb(58 36 22 / 0.04), 0 8px 24px -8px rgb(58 36 22 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(58 36 22 / 0.05), 0 20px 40px -16px rgb(58 36 22 / 0.22);
+  --shadow-gold: 0 10px 30px -12px rgb(198 154 44 / 0.55);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-cream-50 font-sans text-cocoa-800 antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-cocoa-900;
+    text-wrap: balance;
+    font-optical-sizing: auto;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    @apply bg-gold-200 text-cocoa-900;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold-600;
+  }
+
+  /* Anchored sections clear the sticky header. */
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Thin gold rule with a centred diamond, used under section eyebrows. */
+  .gold-divider {
+    @apply flex items-center gap-3 text-gold-500;
+  }
+  .gold-divider::before,
+  .gold-divider::after {
+    content: "";
+    @apply h-px w-10 bg-current opacity-60;
+  }
+
+  /* Subtle paper texture for cream sections. */
+  .bg-paper {
+    background-color: var(--color-cream-100);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgb(198 154 44 / 0.09) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  /* Lattice (jaali) pattern for the Mehman Nawazi collection. */
+  .bg-jaali {
+    background-color: var(--color-orange-50);
+    background-image:
+      linear-gradient(45deg, rgb(224 116 54 / 0.07) 25%, transparent 25%),
+      linear-gradient(-45deg, rgb(224 116 54 / 0.07) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgb(224 116 54 / 0.07) 75%),
+      linear-gradient(-45deg, transparent 75%, rgb(224 116 54 / 0.07) 75%);
+    background-size: 28px 28px;
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+  }
+
+  /* Pinstripe for the Mr. Cookie collection. */
+  .bg-pinstripe {
+    background-color: var(--color-cocoa-900);
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgb(198 154 44 / 0.06) 0 1px,
+      transparent 1px 36px
+    );
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
