@@ -26,12 +26,12 @@ export function CollectionsShowcase() {
                 <Link
                   href={collection.href}
                   className={cn(
-                    "group flex h-full flex-col overflow-hidden rounded-[2rem] ring-1 transition duration-500 hover:-translate-y-1 hover:shadow-lift",
+                    "group flex h-full flex-col overflow-hidden rounded-[2rem] ring-1 transition duration-500 hover:-translate-y-1 hover:shadow-lift md:flex-row md:items-center lg:flex-col lg:items-stretch",
                     theme.surface,
                     theme.ring,
                   )}
                 >
-                  <div className="relative m-3 aspect-[4/3] overflow-hidden rounded-[1.5rem]">
+                  <div className="relative m-3 aspect-[4/3] shrink-0 overflow-hidden rounded-[1.5rem] md:w-[46%] lg:w-auto">
                     {featured && (
                       <ProductMedia
                         product={featured}
@@ -41,7 +41,7 @@ export function CollectionsShowcase() {
                       />
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col px-7 pt-4 pb-8">
+                  <div className="flex flex-1 flex-col px-7 pt-4 pb-8 md:py-6 md:pl-4 lg:px-7 lg:pt-4 lg:pb-8">
                     <p className={cn("text-xs font-bold tracking-[0.26em] uppercase", theme.eyebrow)}>
                       {collection.eyebrow}
                     </p>

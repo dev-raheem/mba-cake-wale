@@ -16,7 +16,7 @@ export function Hero() {
   return (
     <section className="relative flex flex-col overflow-hidden bg-cream-100 lg:block" aria-labelledby="hero-heading">
       {/* Art: on top for mobile, right half on desktop */}
-      <div className="relative order-first aspect-[4/3] w-full sm:aspect-[16/10] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[56%]">
+      <div className="relative order-first aspect-[4/3] w-full sm:aspect-[16/10] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-1/2 xl:w-[56%]">
         <HeroArt className="h-full w-full" />
         <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-40 bg-gradient-to-r from-cream-100 to-transparent lg:block" />
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-cream-100 lg:hidden" />
@@ -34,13 +34,13 @@ export function Hero() {
       </div>
 
       <Container className="relative pt-4 pb-14 lg:flex lg:min-h-[680px] lg:items-center lg:py-20">
-        <div className="max-w-xl animate-fade-up lg:max-w-[33rem] xl:max-w-xl">
+        <div className="max-w-xl animate-fade-up lg:max-w-[26rem] xl:max-w-xl">
           <p className="gold-divider text-xs font-bold tracking-[0.3em] text-gold-700 uppercase before:hidden">
             {siteConfig.name} · Est. {siteConfig.established}
           </p>
           <h1
             id="hero-heading"
-            className="mt-5 text-[2.6rem] leading-[1.04] font-medium tracking-tight sm:text-6xl lg:text-[4.2rem]"
+            className="mt-5 text-[2.6rem] leading-[1.04] font-medium tracking-tight sm:text-6xl lg:text-[3.4rem] xl:text-[4.2rem]"
           >
             Celebrate Every Moment with <span className="text-gold-600 italic">Something Sweet.</span>
           </h1>
@@ -48,7 +48,7 @@ export function Hero() {
             From delightful cakes to delicious cookies and namkeens, discover happiness in every bite with{" "}
             {siteConfig.name}.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
             <ButtonLink href="/cakes" size="lg">
               ORDER NOW
             </ButtonLink>

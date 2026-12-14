@@ -9,7 +9,7 @@ export function OutletCard({ outlet, index }: { outlet: Outlet; index: number })
   const whatsapp = whatsappGreetingUrl(`an order from ${outlet.label} (${outlet.addressLines[0]})`);
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-white p-7 shadow-soft ring-1 ring-gold-200/60 sm:p-9">
-      <span aria-hidden="true" className="absolute -top-6 -right-2 font-display text-[8rem] leading-none text-gold-100">
+      <span aria-hidden="true" className="absolute -top-4 -right-1 font-display text-[5.5rem] leading-none text-gold-100 sm:-top-6 sm:-right-2 sm:text-[8rem]">
         0{index + 1}
       </span>
       <div className="relative flex items-center gap-3">

@@ -21,7 +21,7 @@ export function Bestsellers() {
             View all cakes <ArrowRight className="size-4" aria-hidden="true" />
           </ButtonLink>
         </div>
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {bestsellers.map((product) => (
             <li key={product.slug}>
               <ProductCard product={product} />

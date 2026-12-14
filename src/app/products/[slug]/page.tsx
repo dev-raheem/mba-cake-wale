@@ -140,7 +140,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             <h2 id="related-heading" className="text-3xl font-medium">
               You may also like
             </h2>
-            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {related.map((item) => (
                 <li key={item.slug}>
                   <ProductCard product={item} />

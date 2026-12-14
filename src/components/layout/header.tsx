@@ -81,7 +81,7 @@ export function Header() {
         <Container className="flex h-[72px] items-center justify-between gap-4 lg:h-20">
           <Logo />
 
-          <nav aria-label="Main" className="hidden lg:block">
+          <nav aria-label="Main" className="hidden xl:block">
             <ul className="flex items-center gap-1">
               {mainNav.map((item) => {
                 const active = isActive(pathname, item.href);
@@ -114,7 +114,7 @@ export function Header() {
             <button
               ref={menuButtonRef}
               type="button"
-              className="grid size-11 place-items-center rounded-full text-cocoa-900 transition hover:bg-cream-200 lg:hidden"
+              className="grid size-11 place-items-center rounded-full text-cocoa-900 transition hover:bg-cream-200 xl:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label="Open menu"
@@ -135,7 +135,7 @@ export function Header() {
         aria-modal="true"
         aria-label="Menu"
         className={cn(
-          "fixed inset-0 z-[60] flex flex-col bg-cream-50 transition-all duration-300 lg:hidden",
+          "fixed inset-0 z-[60] flex flex-col bg-cream-50 transition-all duration-300 xl:hidden",
           open ? "visible opacity-100" : "invisible -translate-y-2 opacity-0",
         )}
         inert={!open}
