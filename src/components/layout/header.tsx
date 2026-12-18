@@ -187,7 +187,7 @@ export function Header() {
             </ButtonLink>
           </div>
           <p className="mt-auto pt-10 text-center text-xs tracking-[0.2em] text-cocoa-500 uppercase">
-            {siteConfig.name} · {siteConfig.tagline} · Est. {siteConfig.established}
+            {siteConfig.name} · {siteConfig.tagline} · Estd. {siteConfig.established}
           </p>
         </Container>
       </div>

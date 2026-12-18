@@ -36,7 +36,7 @@ export function Hero() {
       <Container className="relative pt-4 pb-14 lg:flex lg:min-h-[680px] lg:items-center lg:py-20">
         <div className="max-w-xl animate-fade-up lg:max-w-[26rem] xl:max-w-xl">
           <p className="gold-divider text-xs font-bold tracking-[0.3em] text-gold-700 uppercase before:hidden">
-            {siteConfig.name} · Est. {siteConfig.established}
+            {siteConfig.name} · Estd. {siteConfig.established}
           </p>
           <h1
             id="hero-heading"

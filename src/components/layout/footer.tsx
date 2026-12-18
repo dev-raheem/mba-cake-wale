@@ -136,7 +136,7 @@ export function Footer() {
       <div className="border-t border-gold-500/15">
         <Container className="flex flex-col items-center justify-between gap-3 py-6 text-center text-xs text-cream-200/55 sm:flex-row sm:text-left">
           <p>
-            © {siteConfig.name} · {siteConfig.tagline} · Est. {siteConfig.established} · {siteConfig.city}, {siteConfig.region}
+            © {siteConfig.name} · {siteConfig.tagline} · Estd. {siteConfig.established} · {siteConfig.city}, {siteConfig.region}
           </p>
           <p>*Free home delivery up to {siteConfig.delivery.freeRadiusKm} KM. T&C apply.</p>
         </Container>

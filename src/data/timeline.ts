@@ -1,5 +1,7 @@
 /** OUR STORY: the MBA CAKE WALE journey, as provided by the company. */
 
+import { collaborationOutlets } from "./outlets";
+
 export type MilestoneIcon = "kitchen" | "badge" | "store" | "handshake" | "spark" | "cookie";
 
 export interface Milestone {
@@ -42,8 +44,8 @@ export const milestones: Milestone[] = [
     id: "collaborations",
     date: "Within One Year",
     title: "Growing Together",
-    summary: "Within a year, MBA CAKE WALE reached more customers through collaborative outlets:",
-    points: ["Purvanchal Cafe", "The Cake Gallery and Cafe", "Cake Corner"],
+    summary: "Within a year, MBA CAKE WALE began reaching more customers through collaborations. Our collaboration outlets:",
+    points: collaborationOutlets.map((outlet) => `${outlet.order}: ${outlet.name}`),
     icon: "handshake",
   },
   {

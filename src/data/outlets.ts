@@ -43,11 +43,15 @@ export const mainOutlets: Outlet[] = [
   },
 ];
 
-/** Collaboration outlets. Add an address or map link only once verified. */
-export const collaborationOutlets: { name: string }[] = [
-  { name: "Purvanchal Cafe" },
-  { name: "The Cake Gallery and Cafe" },
-  { name: "Cake Corner" },
+/**
+ * Collaboration outlets, in the order MBA CAKE WALE partnered with them.
+ * Add an address or map link only once verified.
+ */
+export const collaborationOutlets: { order: string; name: string }[] = [
+  { order: "1st Collaboration", name: "Purvanchal Food Point & Cafe" },
+  { order: "2nd Collaboration", name: "The Cake Gallery" },
+  { order: "3rd Collaboration", name: "Cafe & Cake Corner" },
+  { order: "4th Collaboration", name: "Mastan Brothers Store" },
 ];
 
 export function formatOutletAddress(outlet: Outlet): string {
