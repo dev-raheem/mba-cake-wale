@@ -1073,9 +1073,9 @@ function renderKind(ctx: Ctx, spec: ArtSpec): ReactNode {
 
 /* ── Public components ───────────────────────────────────────────────────── */
 
-function makeCtx(seed: string, background: ArtBackground): Ctx {
+function makeCtx(seed: string, background: ArtBackground, instance = ""): Ctx {
   return {
-    uid: `art-${seed.replace(/[^a-zA-Z0-9-]/g, "")}`,
+    uid: `art-${`${seed}${instance && `-${instance}`}`.replace(/[^a-zA-Z0-9-]/g, "")}`,
     rand: seededRandom(seed),
     dark: background === "cocoa",
     counter: { value: 0 },
@@ -1090,10 +1090,21 @@ interface ArtSvgProps {
   fit?: "meet" | "slice";
 }
 
-/** One product, drawn on its own backdrop (400×300). */
-export function ProductArt({ spec, seed, className, title, fit = "meet" }: ArtSvgProps & { spec: ArtSpec; seed: string }) {
+/**
+ * One product, drawn on its own backdrop (400×300).
+ * `instance` tells apart identical copies of one drawing on the same page:
+ * the drawing stays the same, only its SVG ids change.
+ */
+export function ProductArt({
+  spec,
+  seed,
+  instance,
+  className,
+  title,
+  fit = "meet",
+}: ArtSvgProps & { spec: ArtSpec; seed: string; instance?: string }) {
   const background = spec.background ?? "cream";
-  const ctx = makeCtx(seed, background);
+  const ctx = makeCtx(seed, background, instance);
   return (
     <svg
       viewBox="24 28 352 264"

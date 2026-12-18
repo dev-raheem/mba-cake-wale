@@ -28,7 +28,9 @@ function toInternationalDigits(value: string | undefined): string {
 
 export const siteConfig = {
   name: "MBA CAKE WALE",
-  tagline: "CAKES & MORE",
+  tagline: "WE BAKE YOUR IMAGINATION",
+  /** Every product is 100% pure vegetarian (shown with the green veg mark). */
+  pureVeg: true,
   established: 2023,
   city: "Jaunpur",
   region: "Uttar Pradesh",
@@ -39,9 +41,10 @@ export const siteConfig = {
   seo: {
     title: "MBA CAKE WALE | Premium Cakes, Pastries & Bakery in Jaunpur",
     description:
-      "Discover delicious cakes, pastries, cookies and namkeens at MBA CAKE WALE, Jaunpur. Explore our collections and order your favourites online.",
+      "Fresh, 100% pure veg cakes, mithai cakes, pastries, cookies and namkeens from MBA CAKE WALE, Jaunpur. We bake your imagination, with free home delivery in Jaunpur city.",
     keywords: [
       "MBA CAKE WALE",
+      "pure veg cake shop Jaunpur",
       "cake shop in Jaunpur",
       "bakery in Jaunpur",
       "birthday cake Jaunpur",
@@ -93,12 +96,17 @@ export const siteConfig = {
   },
 
   delivery: {
+    /** Free delivery radius when the order meets `freeRadiusMinOrder`. */
     freeRadiusKm: 12,
+    /** Minimum value of baked items (in ₹) for free delivery up to `freeRadiusKm`. */
+    freeRadiusMinOrder: 2000,
     /** Short label used on badges. */
-    shortLabel: "Free home delivery up to 12 KM*",
+    shortLabel: "Free home delivery in Jaunpur city*",
+    /** One-line summary of both delivery offers. */
+    summary: "Free home delivery in Jaunpur city, and free up to 12 KM on baked items worth ₹2,000+",
     /** Full wording shown in cart and policy notes. */
     terms:
-      "Free home delivery is available up to 12 KM, subject to terms & conditions. Delivery beyond 12 KM, and every delivery slot, is confirmed by our team on WhatsApp.",
+      "Home delivery is free within Jaunpur city, and free up to 12 KM on baked items worth ₹2,000 or more (T&C apply). Every delivery slot is confirmed by our team on WhatsApp.",
   },
 
   /** Shown under product images. */

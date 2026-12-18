@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, ShoppingBag, Truck, X } from "lucide-react";
-import { mainNav, siteConfig } from "@/config/site";
+import { Menu, Phone, ShoppingBag, X } from "lucide-react";
+import { mainNav, phoneHref, siteConfig } from "@/config/site";
 import { useCart, useHydrated } from "@/lib/cart-store";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/components/ui/cn";
+import { whatsappGreetingUrl } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/ui/social-icons";
+import { VegMark } from "@/components/ui/veg-mark";
+import { AnnouncementBar } from "./announcement-bar";
 import { Logo } from "./logo";
 
 function isActive(pathname: string, href: string) {
@@ -64,20 +68,13 @@ export function Header() {
   }, [open]);
 
   const close = () => setOpen(false);
+  const whatsapp = whatsappGreetingUrl();
 
   return (
     <>
-      <div className="bg-cocoa-950 text-cream-100">
-        <Container className="flex h-9 items-center justify-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase sm:text-xs">
-          <Truck className="size-3.5 text-gold-400" aria-hidden="true" />
-          <span>
-            {siteConfig.delivery.shortLabel}
-            <span className="hidden text-cream-200/60 sm:inline"> · Jaunpur · T&C apply</span>
-          </span>
-        </Container>
-      </div>
+      <AnnouncementBar />
 
-      <header className="sticky top-0 z-50 border-b border-gold-200/50 bg-cream-50/90 backdrop-blur-md supports-[backdrop-filter]:bg-cream-50/80">
+      <header className="sticky top-0 z-50 border-b border-gold-200/50 bg-cream-50/90 backdrop-blur-md supports-[backdrop-filter]:bg-cream-50/90">
         <Container className="flex h-[72px] items-center justify-between gap-4 lg:h-20">
           <Logo />
 
@@ -105,7 +102,10 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-2">
-            <CartButton />
+            {/* On the smallest phones the cart lives in the bottom bar only. */}
+            <div className="max-[359px]:hidden">
+              <CartButton />
+            </div>
             <div className="hidden sm:block">
               <ButtonLink href="/cakes" size="md">
                 Order Now
@@ -186,8 +186,31 @@ export function Header() {
               View Cart
             </ButtonLink>
           </div>
-          <p className="mt-auto pt-10 text-center text-xs tracking-[0.2em] text-cocoa-500 uppercase">
-            {siteConfig.name} · {siteConfig.tagline} · Estd. {siteConfig.established}
+          {(phoneHref || whatsapp) && (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {phoneHref && (
+                <a
+                  href={phoneHref}
+                  className="flex h-13 items-center justify-center gap-2 rounded-full bg-cream-200 text-sm font-semibold text-cocoa-900 transition hover:bg-cream-300"
+                >
+                  <Phone className="size-4" aria-hidden="true" /> Call us
+                </a>
+              )}
+              {whatsapp && (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-13 items-center justify-center gap-2 rounded-full bg-[#1f8f4e] text-sm font-semibold text-white transition hover:bg-[#1a7a43]"
+                >
+                  <WhatsAppIcon className="size-4" /> WhatsApp
+                </a>
+              )}
+            </div>
+          )}
+          <p className="mt-auto flex items-center justify-center gap-2 pt-10 text-center text-xs tracking-[0.2em] text-cocoa-500 uppercase">
+            <VegMark label={null} className="size-3.5" />
+            100% Pure Veg · Estd. {siteConfig.established} · {siteConfig.city}
           </p>
         </Container>
       </div>

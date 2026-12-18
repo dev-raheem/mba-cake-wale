@@ -13,6 +13,8 @@ export interface Leader {
   photo?: string;
   /** Keeps the face in frame when the photo is cropped. */
   photoPosition?: string;
+  /** Optional larger photo for feature sections. */
+  featurePhoto?: string;
 }
 
 export const leadership: Leader[] = [
@@ -20,8 +22,10 @@ export const leadership: Leader[] = [
     name: "Sharib Hasan Khan",
     role: "Founder & CEO",
     roleShort: "Founder & CEO",
-    photo: "/images/leadership/sharib-hasan-khan.jpg",
-    photoPosition: "50% 18%",
+    photo: "/images/leadership/sharib-hasan-khan-portrait.jpg",
+    photoPosition: "50% 0%",
+    /** Wider, half-length photo used in the founder's story. */
+    featurePhoto: "/images/leadership/sharib-hasan-khan-founder.jpg",
   },
   {
     name: "Adarsh Kumar Singh",

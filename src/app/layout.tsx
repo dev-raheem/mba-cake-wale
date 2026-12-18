@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { jsonLdScript, siteJsonLd } from "@/lib/seo";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { MobileActionBar } from "@/components/layout/mobile-action-bar";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -45,10 +46,14 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false, address: false, email: false },
+  /** "Add to Home Screen" on iPhone opens the site full screen, like an app. */
+  appleWebApp: { capable: true, title: siteConfig.name, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#fcf7ee",
+  /** Lets the mobile action bar sit above the iPhone home indicator. */
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -66,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
+        <MobileActionBar />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(siteJsonLd()) }} />
       </body>
     </html>

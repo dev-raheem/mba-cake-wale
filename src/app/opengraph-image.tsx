@@ -31,12 +31,12 @@ export default async function OpengraphImage() {
       >
         <img src={logoSrc} width={420} height={420} alt="" style={{ borderRadius: 999 }} />
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ fontSize: 30, letterSpacing: 8, color: "#84611c", fontFamily: "sans-serif" }}>{siteConfig.tagline}</div>
+          <div style={{ fontSize: 24, letterSpacing: 5, color: "#84611c", fontFamily: "sans-serif" }}>{siteConfig.tagline}</div>
           <div style={{ marginTop: 20, fontSize: 60, lineHeight: 1.08 }}>Celebrate Every Moment with Something Sweet.</div>
           <div style={{ marginTop: 28, fontSize: 26, color: "#6e4f3c", fontFamily: "sans-serif" }}>
             Cakes · Mithai Cakes · Cookies & Namkeens
           </div>
-          <div style={{ marginTop: 8, fontSize: 26, color: "#6e4f3c", fontFamily: "sans-serif" }}>Jaunpur, Uttar Pradesh</div>
+          <div style={{ marginTop: 8, fontSize: 26, color: "#6e4f3c", fontFamily: "sans-serif" }}>100% Pure Veg · Jaunpur, Uttar Pradesh</div>
         </div>
       </div>
     ),

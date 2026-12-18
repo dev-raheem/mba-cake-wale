@@ -33,7 +33,7 @@ export default function ContactPage() {
       />
 
       <section className="bg-cream-50 py-16 sm:py-20">
-        <Container className="grid gap-8 lg:grid-cols-[1fr_1.35fr] lg:gap-10">
+        <Container className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-10">
           <div className="space-y-6">
             <div className="rounded-[2rem] bg-cocoa-900 p-7 text-cream-100 sm:p-9">
               <h2 className="text-2xl font-medium text-cream-50">Order & enquiries</h2>

@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { mainOutlets } from "@/data/outlets";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { VegMark } from "@/components/ui/veg-mark";
 import { HeroArt } from "./hero-art";
 
 export function Hero() {
@@ -35,8 +36,12 @@ export function Hero() {
 
       <Container className="relative pt-4 pb-14 lg:flex lg:min-h-[680px] lg:items-center lg:py-20">
         <div className="max-w-xl animate-fade-up lg:max-w-[26rem] xl:max-w-xl">
-          <p className="gold-divider text-xs font-bold tracking-[0.3em] text-gold-700 uppercase before:hidden">
-            {siteConfig.name} · Estd. {siteConfig.established}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold tracking-[0.24em] text-gold-700 uppercase sm:tracking-[0.3em]">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/80 py-1.5 pr-3.5 pl-2 tracking-[0.16em] text-[#11743a] shadow-soft ring-1 ring-[#128a3e]/20">
+              <VegMark label={null} className="size-4" />
+              100% Pure Veg
+            </span>
+            <span>Estd. {siteConfig.established}</span>
           </p>
           <h1
             id="hero-heading"

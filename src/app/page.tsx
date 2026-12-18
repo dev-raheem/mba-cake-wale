@@ -15,10 +15,10 @@ export default function HomePage() {
       <CategoryStrip />
       <Bestsellers />
       <CollectionsShowcase />
-      <HowToOrder />
       <StoryTeaser />
-      <LeadershipSection />
+      <HowToOrder />
       <OutletsSection />
+      <LeadershipSection />
       <CtaBand />
     </>
   );

@@ -58,7 +58,7 @@ export function buildOrderMessage(details: OrderDetails, items: ResolvedCartLine
     lines.push(`*Delivery address:* ${details.address?.trim() ?? ""}`);
     if (details.landmark?.trim()) lines.push(`*Landmark:* ${details.landmark.trim()}`);
     lines.push(
-      `_Free home delivery up to ${siteConfig.delivery.freeRadiusKm} KM (T&C apply). Please confirm delivery for my address._`,
+      `_${siteConfig.delivery.summary} (T&C apply). Please confirm delivery for my address._`,
     );
   } else {
     lines.push("*Order type:* Pickup from outlet");

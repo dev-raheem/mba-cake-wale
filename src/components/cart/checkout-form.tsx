@@ -351,7 +351,7 @@ export function CheckoutForm({
         <div className="flex justify-between gap-4">
           <dt className="text-cocoa-600">{values.method === "delivery" ? "Delivery" : "Pickup"}</dt>
           <dd className="text-right font-semibold text-cocoa-900">
-            {values.method === "delivery" ? `Free up to ${siteConfig.delivery.freeRadiusKm} KM*` : "Free"}
+            {values.method === "delivery" ? "Free in Jaunpur city*" : "Free"}
           </dd>
         </div>
         <div className="flex items-baseline justify-between border-t border-gold-200 pt-3">
