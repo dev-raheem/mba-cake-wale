@@ -13,8 +13,8 @@ export const founderStory = {
   title: { lead: "Great cakes should", highlight: "never be a luxury." },
   lead: `When ${founder.name} founded ${siteConfig.name}, the motive was simple and clear: every family in Jaunpur should get fresh, high-quality, 100% pure veg cakes at a price that feels fair.`,
   paragraphs: [
-    "That promise was kept with prices, not just words. For two full months after the inauguration of our first and second outlets, we sold cakes in every flavour at just ₹199 for half a kg and ₹399 for one kg, so that our taste could reach as many people as possible.",
-    "Then came cakes made for the people we love most: the All Mithai Cakes range, launched especially for our senior customers, and Mini & Nano Cakes for couples and best friends.",
+    "That promise was kept with prices, not just words. For two full months after the inauguration of our first and second outlets, we sold cakes in every flavour at just ₹199 for half kg and ₹399 for one kg, so that our taste could reach as many people as possible.",
+    "Then came cakes made for the people we love most: All the Mithai Cakes range, launched especially for our senior customers, and Mini & Nano Cakes for couples and best friends.",
   ],
   motto: ["Fresh.", "Pure veg.", "Fairly priced.", "For everyone."],
 };
@@ -30,7 +30,7 @@ export const launchOffer = {
   ],
 };
 
-export type PromiseIcon = "mithai" | "mini" | "city" | "radius" | "weather" | "discount" | "occasion";
+export type PromiseIcon = "mithai" | "mini" | "city" | "radius" | "weather" | "discount" | "occasion" | "baby";
 
 export interface CustomerPromise {
   icon: PromiseIcon;
@@ -95,6 +95,11 @@ export const promiseGroups: PromiseGroup[] = [
         icon: "occasion",
         title: "Occasion discounts for all",
         text: "Festivals and special occasions bring discounts for everyone.",
+      },
+      {
+        icon: "baby",
+        title: "Flat 20% off on baby's 1st birthday",
+        text: "On customised cakes of 2 kg or more, for our little customers celebrating their first birthday.",
       },
     ],
   },

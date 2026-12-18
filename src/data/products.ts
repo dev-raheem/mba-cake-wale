@@ -34,7 +34,7 @@ export const collections: Collection[] = [
     eyebrow: "Cookies & Namkeens",
     tagline: "Hospitality in every bite.",
     description:
-      "Everyday cookies and namkeens made with middle-class families in mind: honest taste at friendly prices, perfect for guests and chai-time.",
+      "Our biscuits & namkeens are made for middle-class families: good taste at a reasonable price. Perfect for guests or tea time.",
     href: "/products#mehman-nawazi",
   },
   {
@@ -43,7 +43,7 @@ export const collections: Collection[] = [
     eyebrow: "Premium Cookies",
     tagline: "Indulgence, perfected.",
     description:
-      "Our premium cookie range for those who want the finest: rich ingredients, elegant boxes, and made for gifting.",
+      "Our premium range, loved by upper-class families: pure, real taste at a genuine price. Perfect for VIP guests or tea time.",
     href: "/products#mr-cookie",
   },
 ];

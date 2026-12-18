@@ -5,6 +5,7 @@ import { jsonLdScript, siteJsonLd } from "@/lib/seo";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { MobileActionBar } from "@/components/layout/mobile-action-bar";
+import { OfferPopup } from "@/components/layout/offer-popup";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <MobileActionBar />
+        <OfferPopup />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(siteJsonLd()) }} />
       </body>
     </html>

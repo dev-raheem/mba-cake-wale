@@ -1,4 +1,4 @@
-import { BadgePercent, CakeSlice, CloudRain, Heart, MapPin, PartyPopper, Trophy, Truck, UsersRound, type LucideIcon } from "lucide-react";
+import { Baby, BadgePercent, CakeSlice, CloudRain, Heart, MapPin, PartyPopper, Trophy, Truck, UsersRound, type LucideIcon } from "lucide-react";
 import { promiseGroups, topTwelve, type PromiseIcon } from "@/data/founder-story";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -11,6 +11,7 @@ const icons: Record<PromiseIcon, LucideIcon> = {
   weather: CloudRain,
   discount: BadgePercent,
   occasion: PartyPopper,
+  baby: Baby,
 };
 
 /** Twelve gold dots around the number, like the hours on a clock. */

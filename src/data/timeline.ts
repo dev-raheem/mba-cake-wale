@@ -77,8 +77,8 @@ export const milestones: Milestone[] = [
     summary:
       "Founder & CEO Sharib Hasan Khan and CMO Lawkush Tirpathi introduced two new product families:",
     points: [
-      "MEHMAN NAWAZI: cookies & namkeens designed with middle-class families in mind",
-      "MR. COOKIE: a premium cookie range designed for upper-segment customers",
+      "MEHMAN NAWAZI: biscuits & namkeens for middle-class families, with good taste at a reasonable price",
+      "MR. COOKIE: premium cookies for upper-class families, with pure, real taste at a genuine price",
     ],
     icon: "cookie",
   },
