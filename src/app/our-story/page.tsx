@@ -9,7 +9,7 @@ import { CtaBand } from "@/components/home/cta-band";
 export const metadata: Metadata = {
   title: "Our Story",
   description:
-    "From a cloud kitchen in November 2022 to two outlets in Jaunpur: the journey of MBA CAKE WALE, its founders, and its Mehman Nawazi and Mr. Cookie ranges.",
+    "Formed as a cloud kitchen in November 2022, now two outlets in Jaunpur: the journey of MBA CAKE WALE, its founders, and its Mehman Nawazi and Mr. Cookie ranges.",
   alternates: { canonical: "/our-story" },
   openGraph: { url: "/our-story" },
 };
@@ -25,7 +25,7 @@ export default function OurStoryPage() {
             A sweet journey that began in a <span className="text-gold-600 italic">cloud kitchen</span>
           </>
         }
-        description="MBA CAKE WALE started as a cloud kitchen, with Sharib Hasan Khan and Adarsh Kumar Singh offering free home delivery up to 12 KM. Here is how it grew, step by step, with the love of Jaunpur."
+        description="MBA CAKE WALE was formed as a cloud kitchen, with Sharib Hasan Khan and Adarsh Kumar Singh offering free home delivery up to 12 KM. Here is how it grew, step by step, with the love of Jaunpur."
       />
 
       <section className="bg-cream-100 py-20 sm:py-24" aria-labelledby="journey-heading">

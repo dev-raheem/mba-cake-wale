@@ -13,17 +13,17 @@ export function Bestsellers() {
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <SectionHeading
             align="left"
-            eyebrow="Loved in Jaunpur"
+            eyebrow="Our Famous Cakes"
             title={<span id="bestsellers-heading">Our Bestsellers</span>}
-            description="Birthday favourites, mithai cakes, nano cakes for two and treats for little ones, all baked to order."
+            description="Rasmalai, Kaju Katli and Gulab Jamun cakes, Choco Chiffon and Truffle Cake: the cakes MBA CAKE WALE is famous for."
           />
           <ButtonLink href="/cakes" variant="outline" className="shrink-0">
             View all cakes <ArrowRight className="size-4" aria-hidden="true" />
           </ButtonLink>
         </div>
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="mt-12 flex flex-wrap justify-center gap-6">
           {bestsellers.map((product) => (
-            <li key={product.slug}>
+            <li key={product.slug} className="w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
               <ProductCard product={product} />
             </li>
           ))}

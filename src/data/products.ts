@@ -165,7 +165,6 @@ const productList: Product[] = [
     collection: "signature-cakes",
     variants: halfAndOneKg(399, 749),
     art: { kind: "round", base: "#F7F1EA", layer: "#4A2A1C", accent: "#A3142E", topping: "cherries", background: "blush" },
-    bestseller: true,
     allowsMessage: true,
   },
   {
@@ -178,7 +177,6 @@ const productList: Product[] = [
     collection: "signature-cakes",
     variants: halfAndOneKg(399, 749),
     art: { kind: "round", base: "#F2C27B", layer: "#FBEBC8", accent: "#B4691F", topping: "nuts", background: "cream" },
-    bestseller: true,
     allowsMessage: true,
   },
   {
@@ -205,7 +203,6 @@ const productList: Product[] = [
     collection: "signature-cakes",
     variants: halfAndOneKg(549, 999),
     art: { kind: "heart", base: "#F8EFE6", layer: "#A3172F", accent: "#C69A2C", topping: "goldleaf", background: "blush" },
-    bestseller: true,
     allowsMessage: true,
   },
   {
@@ -224,7 +221,7 @@ const productList: Product[] = [
   /* ── Chocolate ────────────────────────────────────────────────────────── */
   {
     slug: "chocolate-truffle",
-    name: "Chocolate Truffle",
+    name: "Truffle Cake",
     description: "Dense chocolate sponge with silky truffle ganache.",
     details:
       "Moist chocolate sponge layered and coated with rich chocolate truffle ganache. Pure indulgence for chocolate lovers.",
@@ -232,6 +229,19 @@ const productList: Product[] = [
     collection: "signature-cakes",
     variants: halfAndOneKg(499, 949),
     art: { kind: "drip", base: "#5A3221", layer: "#7A4A2E", accent: "#2B160C", topping: "chocolate", background: "gold" },
+    bestseller: true,
+    allowsMessage: true,
+  },
+  {
+    slug: "choco-chiffon-cake",
+    name: "Choco Chiffon Cake",
+    description: "Light, airy chocolate chiffon sponge with silky chocolate cream.",
+    details:
+      "A feather-light chocolate chiffon sponge layered with smooth chocolate cream and finished with chocolate shavings. Rich in taste, light as a cloud.",
+    category: "chocolate",
+    collection: "signature-cakes",
+    variants: halfAndOneKg(449, 849),
+    art: { kind: "round", base: "#8B5A3C", layer: "#F3E3CF", accent: "#2B160C", topping: "chocolate", background: "blush" },
     bestseller: true,
     allowsMessage: true,
   },
@@ -294,7 +304,6 @@ const productList: Product[] = [
       { id: "2kg", label: "2 kg", price: 1699 },
     ],
     art: { kind: "photo", base: "#FFF8EE", accent: "#E07436", background: "saffron" },
-    bestseller: true,
     allowsMessage: true,
     needsPhoto: true,
   },
@@ -323,6 +332,7 @@ const productList: Product[] = [
     collection: "signature-cakes",
     variants: halfAndOneKg(549, 999),
     art: { kind: "mithai", base: "#F5E3C8", layer: "#FFF4E2", accent: "#6E2A12", topping: "berries", background: "cream" },
+    bestseller: true,
     allowsMessage: true,
   },
   {
@@ -335,6 +345,7 @@ const productList: Product[] = [
     collection: "signature-cakes",
     variants: halfAndOneKg(649, 1199),
     art: { kind: "mithai", base: "#F2E6D0", layer: "#FFF8EC", accent: "#CFC8BD", topping: "kaju", background: "gold" },
+    bestseller: true,
     allowsMessage: true,
   },
 
@@ -374,7 +385,6 @@ const productList: Product[] = [
     collection: "signature-cakes",
     variants: [{ id: "pair", label: "Set of 2", price: 179 }],
     art: { kind: "nano", base: "#F7C6CF", accent: "#D7263D", topping: "hearts", background: "blush" },
-    bestseller: true,
   },
   {
     slug: "best-friends-nano-duo",
@@ -401,7 +411,6 @@ const productList: Product[] = [
       { id: "box-12", label: "Box of 12", price: 379 },
     ],
     art: { kind: "pastry", base: "#F7C6CF", layer: "#FFF1E6", accent: "#E07436", topping: "sprinkles", background: "blush" },
-    bestseller: true,
   },
   {
     slug: "choco-mini-pastries",
@@ -583,7 +592,15 @@ export function getProductsByCollection(id: CollectionId): Product[] {
 }
 
 export const cakes = products.filter((product) => product.collection === "signature-cakes");
-export const bestsellers = products.filter((product) => product.bestseller);
+/** Famous cakes, in the order MBA CAKE WALE lists them. */
+const famousCakeOrder = ["rasmalai-cake", "kaju-katli-cake", "gulab-jamun-cake", "choco-chiffon-cake", "chocolate-truffle"];
+
+export const bestsellers = products
+  .filter((product) => product.bestseller)
+  .sort((a, b) => {
+    const rank = (slug: string) => (famousCakeOrder.includes(slug) ? famousCakeOrder.indexOf(slug) : famousCakeOrder.length);
+    return rank(a.slug) - rank(b.slug);
+  });
 
 export function isCakeCategory(value: string): value is CategoryId {
   return (cakeCategoryIds as string[]).includes(value);

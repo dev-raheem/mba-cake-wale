@@ -17,7 +17,7 @@ export function Footer() {
         <div className="lg:col-span-4">
           <Logo tone="light" />
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-cream-200/70">
-            Born as a cloud kitchen in November 2022 and registered as {siteConfig.name} in March {siteConfig.established}.
+            Formed as a cloud kitchen in November 2022 and registered as {siteConfig.name} in March {siteConfig.established}.
             Cakes, mithai cakes, cookies and namkeens, made to make every moment sweeter.
           </p>
           {(socialLinks.length > 0 || isWhatsAppConfigured) && (

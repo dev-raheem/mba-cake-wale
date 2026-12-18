@@ -23,7 +23,7 @@ export const mainOutlets: Outlet[] = [
     id: "jesis-chauraha",
     name: "MBA CAKE WALE · Jesis Chauraha",
     label: "First Official Outlet",
-    since: "Since April 2023",
+    since: "Since 26 June 2023",
     addressLines: ["Jesis Chauraha Road", "Beside Maharaja Titan Showroom"],
     locality: "Jaunpur",
     region: "Uttar Pradesh",

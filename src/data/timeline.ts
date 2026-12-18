@@ -20,7 +20,7 @@ export const milestones: Milestone[] = [
     date: "November 2022",
     title: "The Beginning",
     summary:
-      "MBA CAKE WALE began as a cloud kitchen in late November 2022. Sharib Hasan Khan and Adarsh Kumar Singh personally offered free home delivery up to 12 KM (T&C applied).",
+      "MBA CAKE WALE was formed as a cloud kitchen in late November 2022. Sharib Hasan Khan and Adarsh Kumar Singh personally offered free home delivery up to 12 KM (T&C applied).",
     icon: "kitchen",
   },
   {
@@ -33,7 +33,7 @@ export const milestones: Milestone[] = [
   },
   {
     id: "first-outlet",
-    date: "April 2023",
+    date: "26 June 2023",
     title: "Our First Official Outlet",
     summary:
       "From a cloud kitchen to a home of our own: Sharib Hasan Khan, Adarsh Kumar Singh and Kaif Khan opened the first official MBA CAKE WALE outlet in Jaunpur.",
