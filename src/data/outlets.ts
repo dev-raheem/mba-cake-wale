@@ -1,9 +1,10 @@
 /**
  * OUTLETS: addresses as provided by MBA CAKE WALE.
  *
- * `mapsUrl`: paste the outlet's exact Google Maps share link here once it is
- * verified (Google Maps → Share → Copy link). While empty, the "Get directions"
- * button searches Google Maps for the written address instead.
+ * `geo`: the outlet's exact map pin (latitude, longitude), as given by
+ * MBA CAKE WALE. "Get directions" then leads straight to the pin.
+ * `mapsUrl`: the outlet's Google Maps link, used when there is no `geo`.
+ * With neither, "Get directions" searches Google Maps for the written address.
  */
 
 export interface Outlet {
@@ -16,6 +17,7 @@ export interface Outlet {
   region: string;
   postalCode: string;
   mapsUrl: string;
+  geo?: { latitude: number; longitude: number };
 }
 
 export const mainOutlets: Outlet[] = [
@@ -39,7 +41,8 @@ export const mainOutlets: Outlet[] = [
     locality: "Jaunpur",
     region: "Uttar Pradesh",
     postalCode: "222001",
-    mapsUrl: "",
+    mapsUrl: "https://maps.google.com/?q=25.756422,82.692566",
+    geo: { latitude: 25.756422, longitude: 82.692566 },
   },
 ];
 
@@ -59,6 +62,10 @@ export function formatOutletAddress(outlet: Outlet): string {
 }
 
 export function outletDirectionsUrl(outlet: Outlet): string {
+  if (outlet.geo) {
+    const { latitude, longitude } = outlet.geo;
+    return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
+  }
   if (outlet.mapsUrl) return outlet.mapsUrl;
   const query = `MBA CAKE WALE, ${outlet.addressLines.join(", ")}, ${outlet.locality}, ${outlet.region} ${outlet.postalCode}`;
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;

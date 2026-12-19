@@ -49,6 +49,10 @@ export function siteJsonLd() {
           postalCode: outlet.postalCode,
           addressCountry: "IN",
         },
+        ...(outlet.geo
+          ? { geo: { "@type": "GeoCoordinates", latitude: outlet.geo.latitude, longitude: outlet.geo.longitude } }
+          : {}),
+        ...(outlet.mapsUrl ? { hasMap: outlet.mapsUrl } : {}),
         ...(phoneInternational ? { telephone: phoneInternational } : {}),
         ...(siteConfig.logo.src ? { image: absoluteUrl(siteConfig.logo.src) } : {}),
       })),
