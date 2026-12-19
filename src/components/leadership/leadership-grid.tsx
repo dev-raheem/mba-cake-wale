@@ -38,15 +38,17 @@ function LeaderCard({ leader }: { leader: Leader }) {
       </div>
       <h3 className="mt-4 text-base leading-snug font-medium sm:mt-6 sm:text-xl lg:text-[1.35rem]">{leader.name}</h3>
       <p className="mt-1 text-[10px] leading-snug font-bold tracking-[0.14em] text-gold-700 uppercase sm:text-xs sm:tracking-[0.22em]">{leader.role}</p>
+      {leader.detail && <p className="mt-1.5 text-xs leading-snug text-cocoa-500 sm:text-sm">{leader.detail}</p>}
     </article>
   );
 }
 
 export function LeadershipGrid() {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
+    // Flex rather than grid, so a last row with fewer people sits centred.
+    <ul className="flex flex-wrap justify-center gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12">
       {leadership.map((leader) => (
-        <li key={leader.name}>
+        <li key={leader.name} className="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-1rem)] lg:w-[calc(20%-1.2rem)]">
           <LeaderCard leader={leader} />
         </li>
       ))}

@@ -15,6 +15,8 @@ export interface Leader {
   photoPosition?: string;
   /** Optional larger photo for feature sections. */
   featurePhoto?: string;
+  /** Optional short line under the role, e.g. a specialisation. */
+  detail?: string;
 }
 
 export const leadership: Leader[] = [
@@ -43,5 +45,13 @@ export const leadership: Leader[] = [
     name: "Lawkush Tirpathi",
     role: "Chief Marketing Officer",
     roleShort: "CMO",
+  },
+  {
+    name: "Raheem Khan",
+    role: "Technical Head",
+    roleShort: "Technical Head",
+    detail: "Full Stack Developer",
+    photo: "/images/leadership/raheem-khan.jpg",
+    photoPosition: "50% 15%",
   },
 ];

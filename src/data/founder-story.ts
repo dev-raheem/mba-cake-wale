@@ -105,6 +105,18 @@ export const promiseGroups: PromiseGroup[] = [
   },
 ];
 
+/** Standing offer for our littlest customers, shown on the home page. */
+export const firstBirthdayOffer = {
+  eyebrow: "First Birthday Offer",
+  title: { lead: "Flat 20% off", rest: "on your baby's 1st birthday cake" },
+  text: "On customised cakes of 2 kg or more. Share your theme with us, and we will bake your imagination.",
+  conditions: [
+    { icon: "baby", label: "Baby's 1st birthday" },
+    { icon: "palette", label: "Customised cake" },
+    { icon: "weight", label: "2 kg or more" },
+  ],
+} as const;
+
 /** The yearly Top 12 customer rewards. */
 export const topTwelve = {
   eyebrow: "Yearly rewards",

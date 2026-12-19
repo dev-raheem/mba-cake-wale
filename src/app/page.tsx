@@ -1,5 +1,6 @@
 import { Hero } from "@/components/home/hero";
 import { CategoryStrip } from "@/components/home/category-strip";
+import { FirstBirthdayOffer } from "@/components/home/first-birthday-offer";
 import { Bestsellers } from "@/components/home/bestsellers";
 import { CollectionsShowcase } from "@/components/home/collections-showcase";
 import { HowToOrder } from "@/components/home/how-to-order";
@@ -13,6 +14,7 @@ export default function HomePage() {
     <>
       <Hero />
       <CategoryStrip />
+      <FirstBirthdayOffer />
       <Bestsellers />
       <CollectionsShowcase />
       <StoryTeaser />
