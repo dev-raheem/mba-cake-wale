@@ -20,7 +20,7 @@ const messages = [
 
 /**
  * Slim top bar. On phones and tablets the messages take turns in one line;
- * on laptops they sit side by side.
+ * on wide laptops they sit side by side.
  */
 export function AnnouncementBar() {
   const [index, setIndex] = useState(0);
@@ -37,8 +37,8 @@ export function AnnouncementBar() {
         aria-hidden="true"
         className="mx-auto flex h-9 max-w-7xl items-center justify-center px-5 text-[10.5px] font-semibold tracking-[0.12em] uppercase sm:px-8 sm:text-xs sm:tracking-[0.14em]"
       >
-        {/* Rotating, below lg */}
-        <div className="grid lg:hidden">
+        {/* Rotating, below xl */}
+        <div className="grid xl:hidden">
           {messages.map((message, i) => (
             <span
               key={message.id}
@@ -52,8 +52,8 @@ export function AnnouncementBar() {
             </span>
           ))}
         </div>
-        {/* All at once, lg and up */}
-        <div className="hidden items-center gap-6 lg:flex">
+        {/* All at once, xl and up */}
+        <div className="hidden items-center gap-6 xl:flex">
           {messages.map((message, i) => (
             <span key={message.id} className="flex items-center gap-2">
               {i > 0 && <span className="mr-4 size-1 rounded-full bg-gold-500/60" />}

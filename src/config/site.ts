@@ -90,7 +90,7 @@ export const siteConfig = {
 
   /** Official social media profile URLs. Leave empty to hide. */
   social: {
-    instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "",
+    instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/mba_cake_wale/",
     facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "",
     youtube: process.env.NEXT_PUBLIC_YOUTUBE_URL || "",
   },
@@ -107,6 +107,12 @@ export const siteConfig = {
     /** Full wording shown in cart and policy notes. */
     terms:
       "Home delivery is free within Jaunpur city, and free up to 12 KM on baked items worth ₹2,000 or more (T&C apply). Every delivery slot is confirmed by our team on WhatsApp.",
+  },
+
+  /** Message used when a visitor shares the website from their phone. */
+  share: {
+    title: "MBA CAKE WALE",
+    text: "MBA CAKE WALE: fresh, 100% pure veg cakes, cookies & namkeens in Jaunpur. Order here:",
   },
 
   /** Shown under product images. */

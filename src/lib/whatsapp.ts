@@ -11,6 +11,11 @@ export function whatsappUrl(message: string): string | null {
   return `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(message)}`;
 }
 
+/** Link for a customer asking about an order they placed earlier. */
+export function orderEnquiryUrl(orderNumber: string): string | null {
+  return whatsappUrl(`Hello ${siteConfig.name}! I would like to know about my order ${orderNumber}.`);
+}
+
 /** Generic "Hi, I'd like to order" link for buttons outside the cart. */
 export function whatsappGreetingUrl(context?: string): string | null {
   const text = context
@@ -22,6 +27,8 @@ export function whatsappGreetingUrl(context?: string): string | null {
 export type FulfilmentMethod = "delivery" | "pickup";
 
 export interface OrderDetails {
+  /** Unique order number, e.g. "MBA-261220-K7Q4P". */
+  orderNumber?: string;
   name: string;
   phone: string;
   method: FulfilmentMethod;
@@ -36,6 +43,7 @@ export interface OrderDetails {
 export function buildOrderMessage(details: OrderDetails, items: ResolvedCartLine[], subtotal: number): string {
   const lines: string[] = [];
   lines.push(`*New Order – ${siteConfig.name}*`);
+  if (details.orderNumber) lines.push(`*Order No:* ${details.orderNumber}`);
   lines.push("");
   lines.push(`*Name:* ${details.name.trim()}`);
   lines.push(`*Phone:* +91 ${details.phone}`);

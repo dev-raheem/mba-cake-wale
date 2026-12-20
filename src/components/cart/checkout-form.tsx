@@ -1,9 +1,10 @@
 "use client";
 
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { Copy, Info, Store, Truck } from "lucide-react";
+import { Copy, Info, Store, Truck, UserRound } from "lucide-react";
 import { isWhatsAppConfigured, siteConfig } from "@/config/site";
 import { formatOutletAddress, mainOutlets } from "@/data/outlets";
+import { formatMobile, login, newOrderNumber, saveOrder, useCustomer } from "@/lib/account-store";
 import { clearCart, type ResolvedCartLine } from "@/lib/cart-store";
 import { formatPrice, todayIsoDate } from "@/lib/format";
 import { normaliseIndianMobile, validateMobile, validateName, validateRequiredText } from "@/lib/validation";
@@ -68,15 +69,20 @@ export function CheckoutForm({
   items: ResolvedCartLine[];
   subtotal: number;
   /** Called when the customer confirms they sent the WhatsApp message. */
-  onOrderSent: () => void;
+  onOrderSent: (orderNumber: string) => void;
 }) {
+  const customer = useCustomer();
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   // Rendered only in the browser (see CartView), so reading the clock here is safe.
   const today = useMemo(() => todayIsoDate(), []);
+  // One number per order: kept while details are edited, so a re-send updates the same order.
+  const [orderNumber] = useState(newOrderNumber);
+  // A logged-in customer's name and number are filled in; "Change" shows the fields again.
+  const [editingContact, setEditingContact] = useState(!customer);
   const [values, setValues] = useState<Values>({
-    name: "",
-    phone: "",
+    name: customer?.name ?? "",
+    phone: customer?.phone ?? "",
     method: "delivery",
     address: "",
     landmark: "",
@@ -100,6 +106,7 @@ export function CheckoutForm({
     () =>
       buildOrderMessage(
         {
+          orderNumber,
           name: values.name || "—",
           phone: normaliseIndianMobile(values.phone) ?? values.phone,
           method: values.method,
@@ -113,7 +120,7 @@ export function CheckoutForm({
         items,
         subtotal,
       ),
-    [values, outlet, items, subtotal],
+    [orderNumber, values, outlet, items, subtotal],
   );
 
   function onSubmit(event: FormEvent) {
@@ -126,9 +133,42 @@ export function CheckoutForm({
         firstInvalid === "outletId"
           ? formRef.current?.querySelector<HTMLElement>(`input[name="${f("outletId")}"]`)
           : formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(f(firstInvalid))}`);
-      target?.focus();
+      if (firstInvalid === "name" || firstInvalid === "phone") {
+        // The fields are hidden while "Ordering as" shows: reveal them, then focus.
+        setEditingContact(true);
+        requestAnimationFrame(() => target?.focus());
+      } else {
+        target?.focus();
+      }
       return;
     }
+    // Log the customer in with these details and keep the order in their history.
+    const phone = normaliseIndianMobile(values.phone) ?? values.phone;
+    login({ name: values.name, phone });
+    saveOrder({
+      orderNo: orderNumber,
+      phone,
+      name: values.name.trim(),
+      placedAt: new Date().toISOString(),
+      items: items.map((item) => ({
+        slug: item.slug,
+        variantId: item.variantId,
+        name: item.product.name,
+        variant: item.variant.label,
+        quantity: item.quantity,
+        price: item.variant.price,
+        lineTotal: item.lineTotal,
+        message: item.message,
+      })),
+      total: subtotal,
+      method: values.method,
+      ...(values.method === "delivery"
+        ? { address: values.address.trim(), landmark: values.landmark.trim() || undefined }
+        : { pickupOutlet: outlet ? `${outlet.label}: ${formatOutletAddress(outlet)}` : undefined }),
+      date: values.date,
+      time: values.time,
+      notes: values.notes.trim() || undefined,
+    });
     const url = whatsappUrl(message);
     if (url) {
       window.open(url, "_blank", "noopener,noreferrer");
@@ -152,6 +192,9 @@ export function CheckoutForm({
       <div role="status" className="space-y-4">
         <Notice tone="success">
           <p className="text-base font-bold">Almost done: please tap “Send” in WhatsApp.</p>
+          <p className="mt-1 font-semibold">
+            Your order number: <span className="font-mono tracking-wide whitespace-nowrap">{orderNumber}</span>
+          </p>
           <p className="mt-2">
             WhatsApp has opened with your order details. Your order reaches us only after you send that message, and it is
             confirmed when our team replies.
@@ -166,7 +209,7 @@ export function CheckoutForm({
           className="w-full"
           onClick={() => {
             clearCart();
-            onOrderSent();
+            onOrderSent(orderNumber);
           }}
         >
           I’ve sent it, clear my cart
@@ -184,7 +227,26 @@ export function CheckoutForm({
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-5">
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+      {!editingContact && (
+        <div className="flex items-center gap-3 rounded-2xl bg-cream-100 p-4 ring-1 ring-gold-200/70">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-cocoa-900 text-gold-300">
+            <UserRound className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-cocoa-500">Ordering as</p>
+            <p className="truncate font-bold text-cocoa-900">{values.name}</p>
+            <p className="text-sm text-cocoa-600">{formatMobile(normaliseIndianMobile(values.phone) ?? values.phone)}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setEditingContact(true)}
+            className="shrink-0 rounded-full px-3 py-2 text-sm font-semibold text-gold-700 underline decoration-gold-400 underline-offset-4 hover:text-cocoa-900"
+          >
+            Change
+          </button>
+        </div>
+      )}
+      <div className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2", !editingContact && "hidden")}>
         <Field id={f("name")} label="Full name" error={errors.name}>
           <input
             {...fieldAria(f("name"), errors.name)}

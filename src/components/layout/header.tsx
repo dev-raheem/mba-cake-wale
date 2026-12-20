@@ -14,6 +14,8 @@ import { WhatsAppIcon } from "@/components/ui/social-icons";
 import { VegMark } from "@/components/ui/veg-mark";
 import { AnnouncementBar } from "./announcement-bar";
 import { Logo } from "./logo";
+import { ShareAppButton } from "./share-button";
+import { AccountIconLink, AccountMenuCard, AccountPillLink } from "./account-link";
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -102,8 +104,14 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-2">
-            {/* On the smallest phones the cart lives in the bottom bar only. */}
-            <div className="max-[359px]:hidden">
+            {/* Phones and tablets have the cart in the bottom bar, so the header offers
+                the account (login / my orders) there instead. The smallest phones keep
+                only the menu button, which has the account card. */}
+            <div className="max-[359px]:hidden lg:hidden">
+              <AccountIconLink />
+            </div>
+            <div className="hidden lg:flex lg:items-center lg:gap-1">
+              <AccountPillLink />
               <CartButton />
             </div>
             <div className="hidden sm:block">
@@ -155,7 +163,8 @@ export function Header() {
           </button>
         </Container>
         <Container className="flex flex-1 flex-col overflow-y-auto py-6">
-          <nav aria-label="Mobile">
+          <AccountMenuCard onNavigate={close} />
+          <nav aria-label="Mobile" className="mt-5">
             <ul className="divide-y divide-gold-200/60 border-y border-gold-200/60">
               {mainNav.map((item) => {
                 const active = isActive(pathname, item.href);
@@ -208,6 +217,7 @@ export function Header() {
               )}
             </div>
           )}
+          <ShareAppButton className="mt-3" />
           <p className="mt-auto flex items-center justify-center gap-2 pt-10 text-center text-xs tracking-[0.2em] text-cocoa-500 uppercase">
             <VegMark label={null} className="size-3.5" />
             100% Pure Veg · Estd. {siteConfig.established} · {siteConfig.city}

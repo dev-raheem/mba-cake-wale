@@ -70,6 +70,11 @@ export function Footer() {
                 Your Cart
               </Link>
             </li>
+            <li>
+              <Link href="/account" className="text-cream-200/75 transition hover:text-gold-300">
+                My Account & Orders
+              </Link>
+            </li>
           </ul>
         </nav>
 
