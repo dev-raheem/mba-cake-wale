@@ -36,7 +36,7 @@ export const siteConfig = {
   region: "Uttar Pradesh",
 
   /** Public URL of the deployed website, used for SEO and social previews. */
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://mba-cake-wale.raheemkhan458.workers.dev").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://mbacakewale.com").replace(/\/$/, ""),
 
   seo: {
     title: "MBA CAKE WALE | Premium Cakes, Pastries & Bakery in Jaunpur",

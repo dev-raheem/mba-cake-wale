@@ -4,6 +4,13 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mba-cake-wale",
   "compatibility_date": "2026-12-08",
+  // Custom domains: Cloudflare creates the DNS records and HTTPS certificates.
+  // The workers.dev address stays on, so links shared earlier keep working.
+  "routes": [
+    { "pattern": "mbacakewale.com", "custom_domain": true },
+    { "pattern": "www.mbacakewale.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
   "assets": {
     "directory": "./out",
     "html_handling": "auto-trailing-slash",
