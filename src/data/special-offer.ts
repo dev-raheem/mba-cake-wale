@@ -20,5 +20,5 @@ export const specialOffer = {
     { icon: "cake", label: "Founder & CEO's Birthday" },
   ],
   text: `Celebrate 13 Rajab and the birthday of our Founder & CEO, ${founder.name}, with us on 23 December.`,
-  note: "Valid on 23 December only · T&C apply",
+  note: "Valid on 23 December only · Not on Mini & Nano Cakes · T&C apply",
 } as const;

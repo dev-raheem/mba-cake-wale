@@ -8,7 +8,7 @@ import { LaunchOffer } from "@/components/story/launch-offer";
 
 const highlights = [
   { icon: CakeSlice, text: "All Mithai Cakes, made especially for our seniors" },
-  { icon: Heart, text: "Mini & Nano Cakes for couples & best friends" },
+  { icon: Heart, text: "Nano Cakes for couples & best friends" },
   { icon: Trophy, text: "Top 12 customers rewarded every year" },
 ];
 

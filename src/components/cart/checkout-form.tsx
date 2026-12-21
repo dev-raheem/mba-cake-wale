@@ -1,18 +1,33 @@
 "use client";
 
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { Copy, Info, Store, Truck, UserRound } from "lucide-react";
+import { Copy, Info, Loader2, MapPin, Store, Truck, UserRound } from "lucide-react";
 import { isWhatsAppConfigured, siteConfig } from "@/config/site";
-import { formatOutletAddress, mainOutlets } from "@/data/outlets";
-import { formatMobile, login, newOrderNumber, saveOrder, useCustomer } from "@/lib/account-store";
+import { formatOutletAddress, outletDirectionsUrl, pickupOutlet, pickupOutletShortName, pickupOutletText } from "@/data/outlets";
+import { formatMobile, login, saveOrder, useCustomer } from "@/lib/account-store";
+import { findLiveProduct } from "@/lib/catalog";
 import { clearCart, type ResolvedCartLine } from "@/lib/cart-store";
 import { formatPrice, todayIsoDate } from "@/lib/format";
+import { useCatalogChanges, useSmallCakeDelivery } from "@/lib/live-config";
+import { placeOrder } from "@/lib/order-client";
+import {
+  ORDER_PREFIX,
+  SMALL_CAKES_LABEL,
+  couponProblem,
+  fallbackOrderNumber,
+  orderTotals,
+  type OrderRequest,
+  type OrderResponse,
+  type PricedItem,
+  type PublicCoupon,
+} from "@/lib/pricing";
 import { normaliseIndianMobile, validateMobile, validateName, validateRequiredText } from "@/lib/validation";
-import { buildOrderMessage, whatsappUrl, type FulfilmentMethod } from "@/lib/whatsapp";
+import { buildOrderMessage, whatsappUrl, type FulfilmentMethod, type MessageItem } from "@/lib/whatsapp";
 import { Button, ExternalButton } from "@/components/ui/button";
 import { Field, fieldAria, inputClasses, Notice } from "@/components/ui/field";
 import { cn } from "@/components/ui/cn";
 import { WhatsAppIcon } from "@/components/ui/social-icons";
+import { PromoCode } from "./promo-code";
 
 type Values = {
   name: string;
@@ -20,7 +35,6 @@ type Values = {
   method: FulfilmentMethod;
   address: string;
   landmark: string;
-  outletId: string;
   date: string;
   time: string;
   notes: string;
@@ -42,8 +56,6 @@ function validate(values: Values, today: string): Errors {
   };
   if (values.method === "delivery") {
     errors.address = validateRequiredText(values.address, "your delivery address", { min: 10, max: 300 });
-  } else if (!mainOutlets.some((outlet) => outlet.id === values.outletId)) {
-    errors.outletId = "Please choose a pickup outlet.";
   }
   if (!values.date) errors.date = "Please choose a date.";
   else if (values.date < today) errors.date = "Please choose today or a later date.";
@@ -59,7 +71,49 @@ function validate(values: Values, today: string): Errors {
   return Object.fromEntries(Object.entries(errors).filter(([, value]) => value)) as Errors;
 }
 
-type Stage = { kind: "form" } | { kind: "sent"; url: string } | { kind: "unavailable"; text: string };
+type Stage =
+  | { kind: "form" }
+  | { kind: "sending" }
+  | { kind: "sent"; url: string; orderNumber: string; opened: boolean; notice?: string }
+  | { kind: "unavailable"; text: string };
+
+/** A random id for this checkout. Works on plain-http test addresses too, unlike crypto.randomUUID. */
+function newClientRef(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Opens a tab while the customer's tap still counts (browsers block tabs opened
+ * later), showing "Opening WhatsApp…" until the order number arrives.
+ */
+function openWhatsAppTab(): Window | null {
+  try {
+    const tab = window.open("", "_blank");
+    if (!tab) return null;
+    tab.opener = null;
+    tab.document.title = "Opening WhatsApp…";
+    tab.document.body.style.cssText =
+      "margin:0;height:100vh;display:grid;place-items:center;font:600 16px system-ui,sans-serif;color:#2a190f;background:#fcf7ee";
+    tab.document.body.textContent = "Opening WhatsApp…";
+    return tab;
+  } catch {
+    return null;
+  }
+}
+
+/** Cart lines in the shape the order server prices them. */
+const toPricedItems = (items: ResolvedCartLine[]): PricedItem[] =>
+  items.map((item) => ({
+    slug: item.slug,
+    variantId: item.variantId,
+    name: item.product.name,
+    variant: item.variant.label,
+    quantity: item.quantity,
+    price: item.unitPrice,
+    lineTotal: item.lineTotal,
+    ...(item.message ? { message: item.message } : {}),
+    ...(item.noOffers ? { noOffers: true } : {}),
+  }));
 
 export function CheckoutForm({
   items,
@@ -72,12 +126,16 @@ export function CheckoutForm({
   onOrderSent: (orderNumber: string) => void;
 }) {
   const customer = useCustomer();
+  const catalog = useCatalogChanges();
+  const smallCakeDelivery = useSmallCakeDelivery();
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   // Rendered only in the browser (see CartView), so reading the clock here is safe.
   const today = useMemo(() => todayIsoDate(), []);
-  // One number per order: kept while details are edited, so a re-send updates the same order.
-  const [orderNumber] = useState(newOrderNumber);
+  // One order per checkout: sending again after an edit updates the same order and keeps its number.
+  const [clientRef] = useState(newClientRef);
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [coupon, setCoupon] = useState<PublicCoupon | null>(null);
   // A logged-in customer's name and number are filled in; "Change" shows the fields again.
   const [editingContact, setEditingContact] = useState(!customer);
   const [values, setValues] = useState<Values>({
@@ -86,7 +144,6 @@ export function CheckoutForm({
     method: "delivery",
     address: "",
     landmark: "",
-    outletId: mainOutlets[0]?.id ?? "",
     date: "",
     time: "",
     notes: "",
@@ -101,38 +158,39 @@ export function CheckoutForm({
     if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));
   };
 
-  const outlet = mainOutlets.find((item) => item.id === values.outletId);
-  const message = useMemo(
-    () =>
-      buildOrderMessage(
-        {
-          orderNumber,
-          name: values.name || "—",
-          phone: normaliseIndianMobile(values.phone) ?? values.phone,
-          method: values.method,
-          address: values.address,
-          landmark: values.landmark,
-          pickupOutlet: outlet ? `${outlet.label}: ${formatOutletAddress(outlet)}` : undefined,
-          date: values.date || "—",
-          time: values.time || "—",
-          notes: values.notes,
-        },
-        items,
-        subtotal,
-      ),
-    [orderNumber, values, outlet, items, subtotal],
+  const pricedItems = toPricedItems(items);
+  const totals = orderTotals(pricedItems, coupon, values.method, smallCakeDelivery);
+  const { discount, total } = totals;
+  const smallCakes = items.some((item) => item.noOffers);
+  const onlySmallCakes = items.length > 0 && items.every((item) => item.noOffers);
+  const toMessageItems = (list: PricedItem[]): MessageItem[] =>
+    list.map((item) => ({ ...item, needsPhoto: findLiveProduct(catalog, item.slug)?.needsPhoto }));
+
+  const details = {
+    name: values.name || "—",
+    phone: normaliseIndianMobile(values.phone) ?? values.phone,
+    method: values.method,
+    address: values.address,
+    landmark: values.landmark,
+    pickupOutlet: pickupOutletText(),
+    date: values.date || "—",
+    time: values.time || "—",
+    notes: values.notes,
+  };
+  const preview = buildOrderMessage(
+    { ...details, orderNumber: orderNumber ?? `${ORDER_PREFIX}… (given when you send)` },
+    toMessageItems(pricedItems),
+    { ...totals, coupon },
   );
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (stage.kind === "sending") return;
     const nextErrors = validate(values, todayIsoDate());
     setErrors(nextErrors);
     const firstInvalid = Object.keys(nextErrors)[0] as keyof Values | undefined;
     if (firstInvalid) {
-      const target =
-        firstInvalid === "outletId"
-          ? formRef.current?.querySelector<HTMLElement>(`input[name="${f("outletId")}"]`)
-          : formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(f(firstInvalid))}`);
+      const target = formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(f(firstInvalid))}`);
       if (firstInvalid === "name" || firstInvalid === "phone") {
         // The fields are hidden while "Ordering as" shows: reveal them, then focus.
         setEditingContact(true);
@@ -142,38 +200,84 @@ export function CheckoutForm({
       }
       return;
     }
-    // Log the customer in with these details and keep the order in their history.
+    // Log the customer in with these details.
     const phone = normaliseIndianMobile(values.phone) ?? values.phone;
     login({ name: values.name, phone });
-    saveOrder({
-      orderNo: orderNumber,
-      phone,
+
+    const usableCoupon = coupon && !couponProblem(coupon, values.method) ? coupon : null;
+    const request: OrderRequest = {
+      clientRef,
       name: values.name.trim(),
-      placedAt: new Date().toISOString(),
-      items: items.map((item) => ({
-        slug: item.slug,
-        variantId: item.variantId,
-        name: item.product.name,
-        variant: item.variant.label,
-        quantity: item.quantity,
-        price: item.variant.price,
-        lineTotal: item.lineTotal,
-        message: item.message,
-      })),
-      total: subtotal,
+      phone,
       method: values.method,
       ...(values.method === "delivery"
         ? { address: values.address.trim(), landmark: values.landmark.trim() || undefined }
-        : { pickupOutlet: outlet ? `${outlet.label}: ${formatOutletAddress(outlet)}` : undefined }),
+        : { pickupOutlet: pickupOutletText() }),
       date: values.date,
       time: values.time,
       notes: values.notes.trim() || undefined,
+      items: items.map((item) => ({ slug: item.slug, variantId: item.variantId, quantity: item.quantity, message: item.message })),
+      ...(usableCoupon ? { coupon: usableCoupon.code } : {}),
+    };
+
+    const tab = isWhatsAppConfigured ? openWhatsAppTab() : null;
+    setStage({ kind: "sending" });
+    const result = await placeOrder(request);
+
+    // The server's number and prices win. If it can't be reached, the order
+    // still goes out on WhatsApp with a stand-in number and syncs later.
+    let order: OrderResponse;
+    let pending: OrderRequest | undefined;
+    if (result.kind === "placed") {
+      order = result.order;
+    } else {
+      const number = orderNumber ?? fallbackOrderNumber();
+      const fallback = orderTotals(pricedItems, usableCoupon, values.method, smallCakeDelivery);
+      order = {
+        orderNo: number,
+        items: pricedItems,
+        subtotal: fallback.subtotal,
+        discount: fallback.discount,
+        deliveryCharged: fallback.deliveryCharged,
+        deliveryCharge: fallback.deliveryCharge,
+        total: fallback.total,
+        coupon: usableCoupon,
+      };
+      if (result.kind === "unreachable") {
+        pending = { ...request, placedAt: new Date().toISOString(), ...(number.startsWith(`${ORDER_PREFIX}W`) ? { fallbackNo: number } : {}) };
+      }
+    }
+    setOrderNumber(order.orderNo);
+    if (order.couponError) setCoupon(null);
+
+    saveOrder({
+      orderNo: order.orderNo,
+      phone,
+      name: values.name.trim(),
+      placedAt: new Date().toISOString(),
+      items: order.items,
+      subtotal: order.subtotal,
+      discount: order.discount,
+      ...(order.coupon && order.discount > 0 ? { coupon: { code: order.coupon.code, percent: order.coupon.percent } } : {}),
+      ...(order.deliveryCharged ? { deliveryCharged: true, deliveryCharge: order.deliveryCharge } : {}),
+      total: order.total,
+      method: values.method,
+      ...(values.method === "delivery"
+        ? { address: values.address.trim(), landmark: values.landmark.trim() || undefined }
+        : { pickupOutlet: pickupOutletText() }),
+      date: values.date,
+      time: values.time,
+      notes: values.notes.trim() || undefined,
+      pending,
     });
+
+    const message = buildOrderMessage({ ...details, orderNumber: order.orderNo }, toMessageItems(order.items), order);
     const url = whatsappUrl(message);
     if (url) {
-      window.open(url, "_blank", "noopener,noreferrer");
-      setStage({ kind: "sent", url });
+      if (tab && !tab.closed) tab.location.replace(url);
+      setStage({ kind: "sent", url, orderNumber: order.orderNo, opened: !!tab && !tab.closed, notice: order.couponError });
     } else {
+      tab?.close();
       setStage({ kind: "unavailable", text: message });
     }
   }
@@ -191,17 +295,20 @@ export function CheckoutForm({
     return (
       <div role="status" className="space-y-4">
         <Notice tone="success">
-          <p className="text-base font-bold">Almost done: please tap “Send” in WhatsApp.</p>
+          <p className="text-base font-bold">
+            {stage.opened ? "Almost done: please tap “Send” in WhatsApp." : "Almost done: open WhatsApp and tap “Send”."}
+          </p>
           <p className="mt-1 font-semibold">
-            Your order number: <span className="font-mono tracking-wide whitespace-nowrap">{orderNumber}</span>
+            Your order number: <span className="font-mono tracking-wide whitespace-nowrap">{stage.orderNumber}</span>
           </p>
           <p className="mt-2">
-            WhatsApp has opened with your order details. Your order reaches us only after you send that message, and it is
-            confirmed when our team replies.
+            {stage.opened ? "WhatsApp has opened with your order details." : "Your order details are ready in WhatsApp."} Your order
+            reaches us only after you send that message, and it is confirmed when our team replies.
           </p>
         </Notice>
+        {stage.notice && <Notice tone="warning">{stage.notice}</Notice>}
         <ExternalButton href={stage.url} variant="whatsapp" size="lg" className="w-full">
-          <WhatsAppIcon className="size-5" /> Open WhatsApp again
+          <WhatsAppIcon className="size-5" /> {stage.opened ? "Open WhatsApp again" : "Open WhatsApp"}
         </ExternalButton>
         <Button
           size="lg"
@@ -209,7 +316,7 @@ export function CheckoutForm({
           className="w-full"
           onClick={() => {
             clearCart();
-            onOrderSent(orderNumber);
+            onOrderSent(stage.orderNumber);
           }}
         >
           I’ve sent it, clear my cart
@@ -333,41 +440,23 @@ export function CheckoutForm({
           </Field>
         </>
       ) : (
-        <fieldset aria-describedby={errors.outletId ? `${f("outletId")}-error` : undefined}>
-          <legend className="text-sm font-bold text-cocoa-900">Pickup outlet</legend>
-          <div className="mt-2 space-y-3">
-            {mainOutlets.map((item) => {
-              const selected = values.outletId === item.id;
-              return (
-                <label
-                  key={item.id}
-                  className={cn(
-                    "flex cursor-pointer gap-3 rounded-2xl p-4 ring-1 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold-600",
-                    selected ? "bg-cream-100 ring-2 ring-gold-500" : "bg-white ring-gold-200 hover:ring-gold-400",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name={f("outletId")}
-                    value={item.id}
-                    checked={selected}
-                    onChange={() => set("outletId", item.id)}
-                    className="mt-1 accent-[#84611c]"
-                  />
-                  <span>
-                    <span className="block text-sm font-bold text-cocoa-900">{item.label}</span>
-                    <span className="block text-xs leading-relaxed text-cocoa-600">{formatOutletAddress(item)}</span>
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-          {errors.outletId && (
-            <p id={`${f("outletId")}-error`} className="mt-1.5 text-xs font-semibold text-red-700">
-              {errors.outletId}
-            </p>
-          )}
-        </fieldset>
+        <div className="rounded-2xl bg-cream-100 p-4 ring-1 ring-gold-200/70">
+          <p className="text-sm font-bold text-cocoa-900">Pickup from our {pickupOutletShortName} outlet</p>
+          <p className="mt-1 flex gap-2 text-xs leading-relaxed text-cocoa-600">
+            <Store className="mt-0.5 size-4 shrink-0 text-gold-600" aria-hidden="true" />
+            <span>
+              {pickupOutlet.label}: {formatOutletAddress(pickupOutlet)}
+            </span>
+          </p>
+          <a
+            href={outletDirectionsUrl(pickupOutlet)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-700 underline decoration-gold-400 underline-offset-4 hover:text-cocoa-900"
+          >
+            <MapPin className="size-3.5" aria-hidden="true" /> Get directions
+          </a>
+        </div>
       )}
 
       <div className="grid grid-cols-2 gap-4">
@@ -405,24 +494,60 @@ export function CheckoutForm({
         />
       </Field>
 
+      <PromoCode
+        method={values.method}
+        coupon={coupon}
+        onChange={setCoupon}
+        onSwitchToPickup={() => set("method", "pickup")}
+        smallCakes={onlySmallCakes ? "only" : smallCakes ? "some" : "none"}
+      />
+
       <dl className="space-y-2 rounded-2xl bg-cream-100 p-5 text-sm ring-1 ring-gold-200/60">
         <div className="flex justify-between">
           <dt className="text-cocoa-600">Items subtotal</dt>
           <dd className="font-semibold text-cocoa-900">{formatPrice(subtotal)}</dd>
         </div>
+        {discount > 0 && coupon && (
+          <div className="flex justify-between gap-4 text-[#1a7a43]">
+            <dt>
+              Promo <span className="font-mono font-bold">{coupon.code}</span> ({coupon.percent}% off)
+              {smallCakes && <span className="block text-xs opacity-80">Not on {SMALL_CAKES_LABEL}</span>}
+            </dt>
+            <dd className="font-semibold whitespace-nowrap">−{formatPrice(discount)}</dd>
+          </div>
+        )}
         <div className="flex justify-between gap-4">
-          <dt className="text-cocoa-600">{values.method === "delivery" ? "Delivery" : "Pickup"}</dt>
+          <dt className="text-cocoa-600">
+            {values.method === "delivery" ? (totals.deliveryCharged ? `Delivery charge (${SMALL_CAKES_LABEL})` : "Delivery") : "Pickup"}
+          </dt>
           <dd className="text-right font-semibold text-cocoa-900">
-            {values.method === "delivery" ? "Free in Jaunpur city*" : "Free"}
+            {values.method === "pickup"
+              ? "Free"
+              : totals.deliveryCharged
+                ? totals.deliveryCharge > 0
+                  ? formatPrice(totals.deliveryCharge)
+                  : "Told on WhatsApp"
+                : "Free in Jaunpur city*"}
           </dd>
         </div>
         <div className="flex items-baseline justify-between border-t border-gold-200 pt-3">
           <dt className="font-bold text-cocoa-900">Estimated total</dt>
-          <dd className="font-display text-2xl text-cocoa-950">{formatPrice(subtotal)}</dd>
+          <dd className="text-right font-display text-2xl text-cocoa-950">
+            {formatPrice(total)}
+            {totals.deliveryCharged && totals.deliveryCharge === 0 && (
+              <span className="block font-sans text-xs font-semibold text-cocoa-500">+ delivery charge</span>
+            )}
+          </dd>
         </div>
         <p className="flex gap-2 pt-1 text-xs leading-relaxed text-cocoa-500">
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          {values.method === "delivery" ? siteConfig.delivery.terms : "Our team will confirm when your order is ready for pickup."}
+          {values.method === "pickup"
+            ? `Collect your order from our ${pickupOutletShortName} outlet. Our team will confirm when it is ready.`
+            : totals.deliveryCharged
+              ? `${SMALL_CAKES_LABEL} have no free home delivery: a delivery charge applies${
+                  onlySmallCakes ? ", or pick them up free from our outlet" : ""
+                }. Every delivery slot is confirmed by our team on WhatsApp.`
+              : siteConfig.delivery.terms}
         </p>
       </dl>
 
@@ -432,13 +557,21 @@ export function CheckoutForm({
           <span className="hidden group-open:inline">Hide preview</span>
         </summary>
         <pre className="max-h-72 overflow-auto border-t border-gold-200/70 px-5 py-4 font-sans text-xs leading-relaxed whitespace-pre-wrap text-cocoa-700">
-          {message}
+          {preview}
         </pre>
       </details>
 
       {isWhatsAppConfigured ? (
-        <Button type="submit" variant="whatsapp" size="lg" className="w-full">
-          <WhatsAppIcon className="size-5" /> Send Order on WhatsApp
+        <Button type="submit" variant="whatsapp" size="lg" className="w-full" disabled={stage.kind === "sending"}>
+          {stage.kind === "sending" ? (
+            <>
+              <Loader2 className="size-5 animate-spin" aria-hidden="true" /> Getting your order number…
+            </>
+          ) : (
+            <>
+              <WhatsAppIcon className="size-5" /> Send Order on WhatsApp
+            </>
+          )}
         </Button>
       ) : (
         <Button type="submit" size="lg" className="w-full">

@@ -3,13 +3,16 @@
 /**
  * Cart persisted in localStorage, exposed to React via useSyncExternalStore.
  * Only product slugs, variant ids, quantities and messages are stored. Names
- * and prices always come from the live catalogue, so price changes apply
- * immediately and removed products disappear from carts.
+ * and prices come from the live catalogue (admin changes included), so
+ * changes apply immediately and hidden or removed products disappear from
+ * carts.
  */
 
 import { useMemo, useSyncExternalStore } from "react";
-import { getProduct } from "@/data/products";
 import type { Product, ProductVariant } from "@/data/catalog-types";
+import { findLiveProduct, type CatalogChanges } from "@/lib/catalog";
+import { useCatalogChanges, useLivePrices } from "@/lib/live-config";
+import { isSmallCake, unitPrice, type PriceOverrides } from "@/lib/pricing";
 
 const STORAGE_KEY = "mba-cake-wale.cart.v1";
 export const MAX_QUANTITY = 20;
@@ -27,7 +30,11 @@ export interface ResolvedCartLine extends CartLine {
   key: string;
   product: Product;
   variant: ProductVariant;
+  /** Price of one, after any admin price change. */
+  unitPrice: number;
   lineTotal: number;
+  /** Mini & Nano Cakes: no promo codes, no free delivery. */
+  noOffers: boolean;
 }
 
 const EMPTY: CartLine[] = [];
@@ -140,14 +147,27 @@ export function useCartLines(): CartLine[] {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
-/** Cart lines joined with catalogue data. Unknown products/variants are skipped. */
-export function resolveCart(lines: CartLine[]): { items: ResolvedCartLine[]; subtotal: number; count: number } {
+/** Cart lines joined with catalogue data. Unknown, hidden and removed products are skipped. */
+export function resolveCart(
+  lines: CartLine[],
+  prices?: PriceOverrides,
+  catalog?: CatalogChanges | null,
+): { items: ResolvedCartLine[]; subtotal: number; count: number } {
   const items: ResolvedCartLine[] = [];
   for (const line of lines) {
-    const product = getProduct(line.slug);
+    const product = findLiveProduct(catalog, line.slug);
     const variant = product?.variants.find((item) => item.id === line.variantId);
-    if (!product || !variant) continue;
-    items.push({ ...line, key: lineKey(line), product, variant, lineTotal: variant.price * line.quantity });
+    if (!product || !variant || product.hidden) continue;
+    const price = unitPrice(prices, product.slug, variant);
+    items.push({
+      ...line,
+      key: lineKey(line),
+      product,
+      variant,
+      unitPrice: price,
+      lineTotal: price * line.quantity,
+      noOffers: isSmallCake(product.category),
+    });
   }
   return {
     items,
@@ -158,7 +178,9 @@ export function resolveCart(lines: CartLine[]): { items: ResolvedCartLine[]; sub
 
 export function useCart() {
   const lines = useCartLines();
-  return useMemo(() => resolveCart(lines), [lines]);
+  const prices = useLivePrices();
+  const catalog = useCatalogChanges();
+  return useMemo(() => resolveCart(lines, prices, catalog), [lines, prices, catalog]);
 }
 
 const noopSubscribe = () => () => {};

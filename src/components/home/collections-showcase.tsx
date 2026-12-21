@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { cn } from "@/components/ui/cn";
 import { collectionThemes } from "@/components/product/collection-theme";
-import { ProductMedia } from "@/components/product/product-media";
+import { LiveProductMedia } from "@/components/product/live-product-media";
 
 export function CollectionsShowcase() {
   return (
@@ -33,7 +33,7 @@ export function CollectionsShowcase() {
                 >
                   <div className="relative m-3 aspect-[4/3] shrink-0 overflow-hidden rounded-[1.5rem] md:w-[46%] lg:w-auto">
                     {featured && (
-                      <ProductMedia
+                      <LiveProductMedia
                         product={featured}
                         decorative
                         sizes="(min-width: 1024px) 400px, 92vw"

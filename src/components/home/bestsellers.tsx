@@ -4,7 +4,7 @@ import { bestsellers } from "@/data/products";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { ProductCard } from "@/components/product/product-card";
+import { ProductGrid } from "@/components/product/product-grid";
 
 export function Bestsellers() {
   return (
@@ -21,13 +21,11 @@ export function Bestsellers() {
             View all cakes <ArrowRight className="size-4" aria-hidden="true" />
           </ButtonLink>
         </div>
-        <ul className="mt-12 flex flex-wrap justify-center gap-6">
-          {bestsellers.map((product) => (
-            <li key={product.slug} className="w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
-              <ProductCard product={product} />
-            </li>
-          ))}
-        </ul>
+        <ProductGrid
+          products={bestsellers}
+          className="mt-12 flex flex-wrap justify-center gap-6"
+          itemClassName="w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
+        />
         <p className="mt-8 text-center text-xs text-cocoa-500">{siteConfig.priceNote}</p>
       </Container>
     </section>

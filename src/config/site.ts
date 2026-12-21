@@ -91,9 +91,13 @@ export const siteConfig = {
   /** Official social media profile URLs. Leave empty to hide. */
   social: {
     instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/mba_cake_wale/",
-    facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "",
+    facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/share/19RG65N4u2/",
+    x: process.env.NEXT_PUBLIC_X_URL || "https://x.com/MBA_Cake_Wale",
+    linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL || "https://www.linkedin.com/in/mba-cake-wale-9a8741457",
     youtube: process.env.NEXT_PUBLIC_YOUTUBE_URL || "",
   },
+  /** Instagram handle shown next to the "Follow us" links. */
+  instagramHandle: "@mba_cake_wale",
 
   delivery: {
     /** Free delivery radius when the order meets `freeRadiusMinOrder`. */
@@ -106,7 +110,7 @@ export const siteConfig = {
     summary: "Free home delivery in Jaunpur city, and free up to 12 KM on baked items worth ₹2,000+",
     /** Full wording shown in cart and policy notes. */
     terms:
-      "Home delivery is free within Jaunpur city, and free up to 12 KM on baked items worth ₹2,000 or more (T&C apply). Every delivery slot is confirmed by our team on WhatsApp.",
+      "Home delivery is free within Jaunpur city, and free up to 12 KM on baked items worth ₹2,000 or more (T&C apply). Mini & Nano Cakes are not included: they carry a delivery charge. Every delivery slot is confirmed by our team on WhatsApp.",
   },
 
   /** Message used when a visitor shares the website from their phone. */
@@ -141,6 +145,8 @@ export const socialLinks = (
   [
     { id: "instagram", label: "Instagram", href: siteConfig.social.instagram },
     { id: "facebook", label: "Facebook", href: siteConfig.social.facebook },
+    { id: "x", label: "X (Twitter)", href: siteConfig.social.x },
+    { id: "linkedin", label: "LinkedIn", href: siteConfig.social.linkedin },
     { id: "youtube", label: "YouTube", href: siteConfig.social.youtube },
   ] as const
 ).filter((link) => link.href.length > 0);

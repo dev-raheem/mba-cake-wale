@@ -3,14 +3,17 @@
 /**
  * Customer login (name + mobile number, no OTP) and order history.
  *
- * Everything is kept in this browser's localStorage only: there is no server,
- * so nobody can see another customer's orders by typing their number. Orders
- * are saved per mobile number, so logging in again with the same number on
- * the same phone brings the history back.
+ * The customer's view of their history is kept in this browser's
+ * localStorage only, so nobody can see another customer's orders by typing
+ * their number. (Orders also reach the shop's admin page through the order
+ * server, which customers can't read from.) Orders are saved per mobile
+ * number, so logging in again with the same number on the same phone brings
+ * the history back.
  */
 
 import { useSyncExternalStore } from "react";
-import type { FulfilmentMethod } from "@/lib/whatsapp";
+import { placeOrder } from "@/lib/order-client";
+import type { FulfilmentMethod, OrderRequest } from "@/lib/pricing";
 
 const ACCOUNT_KEY = "mba-cake-wale.account.v1";
 const ORDERS_KEY = "mba-cake-wale.orders.v1";
@@ -42,6 +45,14 @@ export interface SavedOrder {
   /** When the order was sent, as an ISO timestamp. */
   placedAt: string;
   items: SavedOrderItem[];
+  /** Items total before any promo code. Missing on orders saved before promo codes existed. */
+  subtotal?: number;
+  discount?: number;
+  coupon?: { code: string; percent: number };
+  /** Home delivery with Mini & Nano Cakes: a delivery charge applies (amount, or 0 when told by our team). */
+  deliveryCharged?: boolean;
+  deliveryCharge?: number;
+  /** Amount after the promo code (and with any delivery charge). */
   total: number;
   method: FulfilmentMethod;
   address?: string;
@@ -51,6 +62,11 @@ export interface SavedOrder {
   date: string;
   time: string;
   notes?: string;
+  /**
+   * Set when the order went out on WhatsApp but the order server couldn't be
+   * reached: what to send it later, so the shop's admin page gets it too.
+   */
+  pending?: OrderRequest;
 }
 
 /* ── A tiny localStorage-backed store ───────────────────────────────────── */
@@ -149,22 +165,23 @@ export function saveOrder(order: SavedOrder) {
   ordersStore.set([order, ...others].slice(0, MAX_ORDERS));
 }
 
-const ORDER_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
-const pad = (n: number) => String(n).padStart(2, "0");
-
 /**
- * A new order number such as "MBA-261220-K7Q4P": the date (YYMMDD) and five
- * random characters, so every order, from every customer, gets its own number.
+ * Sends orders that went out on WhatsApp while the order server was
+ * unreachable, so they show up on the admin page. Runs quietly on page load.
  */
-export function newOrderNumber(): string {
-  const now = new Date();
-  const date = `${pad(now.getFullYear() % 100)}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const taken = new Set(ordersStore.get().map((order) => order.orderNo));
-  for (;;) {
-    const bytes = crypto.getRandomValues(new Uint8Array(5));
-    const code = Array.from(bytes, (byte) => ORDER_ALPHABET[byte % ORDER_ALPHABET.length]).join("");
-    const orderNo = `MBA-${date}-${code}`;
-    if (!taken.has(orderNo)) return orderNo;
+let syncing = false;
+export async function syncPendingOrders() {
+  if (syncing) return;
+  syncing = true;
+  try {
+    for (const order of ordersStore.get().filter((item) => item.pending)) {
+      const result = await placeOrder(order.pending!);
+      if (result.kind === "unreachable") break; // Try again on a later visit.
+      // Placed, or refused for good: either way, stop retrying this one.
+      ordersStore.set(ordersStore.get().map((item) => (item.orderNo === order.orderNo ? { ...item, pending: undefined } : item)));
+    }
+  } finally {
+    syncing = false;
   }
 }
 

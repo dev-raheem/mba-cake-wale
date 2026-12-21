@@ -75,7 +75,7 @@ export const milestones: Milestone[] = [
     date: "New Categories",
     title: "Mehman Nawazi & Mr. Cookie",
     summary:
-      "Founder & CEO Sharib Hasan Khan and CMO Lawkush Tirpathi introduced two new product families:",
+      "Founder & CEO Sharib Hasan Khan and CMO Lawkush Tripathi introduced two new product families:",
     points: [
       "MEHMAN NAWAZI: biscuits & namkeens for middle-class families, with good taste at a reasonable price",
       "MR. COOKIE: premium cookies for upper-class families, with pure, real taste at a genuine price",

@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import type { Product } from "@/data/catalog-types";
-import { getCategory, startingPrice } from "@/data/products";
-import { formatPrice } from "@/lib/format";
+import { getCategory } from "@/data/products";
+import { useLiveProduct } from "@/lib/live-config";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
+import { StartingPrice } from "./live-price";
 import { ProductMedia } from "./product-media";
 
 interface ProductCardProps {
@@ -12,8 +15,12 @@ interface ProductCardProps {
   headingLevel?: "h2" | "h3";
 }
 
-export function ProductCard({ product, tone = "light", headingLevel: Heading = "h3" }: ProductCardProps) {
+/** A product card. Shows the admin's changes (name, description, photo, price) once they are known. */
+export function ProductCard({ product: base, tone = "light", headingLevel: Heading = "h3" }: ProductCardProps) {
+  const product = useLiveProduct(base);
   const href = `/products/${product.slug}`;
+  // Products added on the admin page have no ready-made page data to prefetch.
+  const prefetch = product.fromAdmin ? false : undefined;
   const category = getCategory(product.category);
   const multiple = product.variants.length > 1;
   const dark = tone === "dark";
@@ -53,7 +60,7 @@ export function ProductCard({ product, tone = "light", headingLevel: Heading = "
           {category.name}
         </p>
         <Heading className={cn("mt-1.5 text-xl leading-snug font-medium", dark && "text-cream-50")}>
-          <Link href={href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+          <Link href={href} prefetch={prefetch} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {product.name}
           </Link>
         </Heading>
@@ -67,11 +74,12 @@ export function ProductCard({ product, tone = "light", headingLevel: Heading = "
               {multiple ? `From · ${product.variants[0].label}` : product.variants[0].label}
             </span>
             <span className={cn("text-lg font-bold", dark ? "text-gold-300" : "text-cocoa-900")}>
-              {formatPrice(startingPrice(product))}
+              <StartingPrice slug={product.slug} variants={product.variants} />
             </span>
           </p>
           <ButtonLink
             href={href}
+            prefetch={prefetch}
             size="sm"
             variant={dark ? "gold" : "primary"}
             className="relative z-10"

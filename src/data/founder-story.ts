@@ -14,7 +14,7 @@ export const founderStory = {
   lead: `When ${founder.name} founded ${siteConfig.name}, the motive was simple and clear: every family in Jaunpur should get fresh, high-quality, 100% pure veg cakes at a price that feels fair.`,
   paragraphs: [
     "That promise was kept with prices, not just words. For two full months after the inauguration of our first and second outlets, we sold cakes in every flavour at just ₹199 for half kg and ₹399 for one kg, so that our taste could reach as many people as possible.",
-    "Then came cakes made for the people we love most: All the Mithai Cakes range, launched especially for our senior customers, and Mini & Nano Cakes for couples and best friends.",
+    "Then came cakes made for the people we love most: All the Mithai Cakes range, launched especially for our senior customers, and Nano Cakes for couples and best friends.",
   ],
   motto: ["Fresh.", "Pure veg.", "Fairly priced.", "For everyone."],
 };
@@ -56,7 +56,7 @@ export const promiseGroups: PromiseGroup[] = [
       },
       {
         icon: "mini",
-        title: "Mini & Nano Cakes",
+        title: "Nano Cakes",
         text: "Made for couples and best friends, for the small moments that matter.",
       },
     ],

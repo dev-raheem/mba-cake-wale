@@ -40,11 +40,15 @@ export const leadership: Leader[] = [
     name: "Kaif Khan",
     role: "Chief Operating Officer",
     roleShort: "COO",
+    photo: "/images/leadership/kaif-khan.jpg",
+    photoPosition: "50% 0%",
   },
   {
-    name: "Lawkush Tirpathi",
+    name: "Lawkush Tripathi",
     role: "Chief Marketing Officer",
     roleShort: "CMO",
+    photo: "/images/leadership/lawkush-tripathi.jpg",
+    photoPosition: "50% 0%",
   },
   {
     name: "Raheem Khan",

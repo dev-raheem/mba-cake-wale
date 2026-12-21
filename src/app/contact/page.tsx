@@ -79,7 +79,7 @@ export default function ContactPage() {
                 )}
               </div>
               {socialLinks.length > 0 && (
-                <ul className="mt-7 flex gap-2 border-t border-gold-500/20 pt-6" aria-label="Social media">
+                <ul className="mt-7 flex flex-wrap gap-2 border-t border-gold-500/20 pt-6" aria-label="Social media">
                   {socialLinks.map((link) => {
                     const Icon = socialIconMap[link.id];
                     return (

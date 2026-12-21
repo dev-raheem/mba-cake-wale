@@ -1,6 +1,8 @@
 import { isWhatsAppConfigured, siteConfig, whatsappDigits } from "@/config/site";
-import type { ResolvedCartLine } from "@/lib/cart-store";
 import { formatDisplayDate, formatDisplayTime, formatPrice } from "@/lib/format";
+import { SMALL_CAKES_LABEL, type FulfilmentMethod, type PublicCoupon } from "@/lib/pricing";
+
+export type { FulfilmentMethod };
 
 /**
  * Builds a WhatsApp click-to-chat link. Returns null when no WhatsApp
@@ -24,10 +26,8 @@ export function whatsappGreetingUrl(context?: string): string | null {
   return whatsappUrl(text);
 }
 
-export type FulfilmentMethod = "delivery" | "pickup";
-
 export interface OrderDetails {
-  /** Unique order number, e.g. "MBA-261220-K7Q4P". */
+  /** Order number, e.g. "MCW-SHK-500". */
   orderNumber?: string;
   name: string;
   phone: string;
@@ -40,7 +40,29 @@ export interface OrderDetails {
   notes?: string;
 }
 
-export function buildOrderMessage(details: OrderDetails, items: ResolvedCartLine[], subtotal: number): string {
+export interface MessageItem {
+  name: string;
+  variant: string;
+  quantity: number;
+  lineTotal: number;
+  message?: string;
+  needsPhoto?: boolean;
+  /** Mini & Nano Cakes: no promo codes, no free delivery. */
+  noOffers?: boolean;
+}
+
+export interface MessageTotals {
+  subtotal: number;
+  discount: number;
+  total: number;
+  coupon: PublicCoupon | null;
+  /** Home delivery with Mini & Nano Cakes: not free. */
+  deliveryCharged?: boolean;
+  /** The charge, when the shop has set one (0: told by our team). */
+  deliveryCharge?: number;
+}
+
+export function buildOrderMessage(details: OrderDetails, items: MessageItem[], totals: MessageTotals): string {
   const lines: string[] = [];
   lines.push(`*New Order – ${siteConfig.name}*`);
   if (details.orderNumber) lines.push(`*Order No:* ${details.orderNumber}`);
@@ -50,14 +72,21 @@ export function buildOrderMessage(details: OrderDetails, items: ResolvedCartLine
   lines.push("");
   lines.push("*Items:*");
   items.forEach((item, index) => {
-    lines.push(
-      `${index + 1}. ${item.product.name} (${item.variant.label}) × ${item.quantity} = ${formatPrice(item.lineTotal)}`,
-    );
+    lines.push(`${index + 1}. ${item.name} (${item.variant}) × ${item.quantity} = ${formatPrice(item.lineTotal)}`);
     if (item.message) lines.push(`    Message on cake: "${item.message}"`);
-    if (item.product.needsPhoto) lines.push("    Photo: I will share the photo in this chat");
+    if (item.needsPhoto) lines.push("    Photo: I will share the photo in this chat");
   });
   lines.push("");
-  lines.push(`*Total:* ${formatPrice(subtotal)}`);
+  const promo = totals.coupon && totals.discount > 0 ? totals.coupon : null;
+  const charged = details.method === "delivery" && !!totals.deliveryCharged;
+  const chargeKnown = charged && (totals.deliveryCharge ?? 0) > 0;
+  if (promo || chargeKnown) lines.push(`*Items total:* ${formatPrice(totals.subtotal)}`);
+  if (promo) {
+    const except = items.some((item) => item.noOffers) ? `, not on ${SMALL_CAKES_LABEL}` : "";
+    lines.push(`*Promo code:* ${promo.code} (${promo.percent}% off${except}) −${formatPrice(totals.discount)}`);
+  }
+  if (chargeKnown) lines.push(`*Delivery charge (${SMALL_CAKES_LABEL}):* ${formatPrice(totals.deliveryCharge ?? 0)}`);
+  lines.push(`*Total:* ${formatPrice(totals.total)}${charged && !chargeKnown ? " + delivery charge" : ""}`);
   lines.push("_(Final amount to be confirmed by MBA CAKE WALE)_");
   lines.push("");
 
@@ -66,7 +95,9 @@ export function buildOrderMessage(details: OrderDetails, items: ResolvedCartLine
     lines.push(`*Delivery address:* ${details.address?.trim() ?? ""}`);
     if (details.landmark?.trim()) lines.push(`*Landmark:* ${details.landmark.trim()}`);
     lines.push(
-      `_${siteConfig.delivery.summary} (T&C apply). Please confirm delivery for my address._`,
+      charged
+        ? `_${SMALL_CAKES_LABEL} have a delivery charge (no free delivery). Please confirm delivery for my address._`
+        : `_${siteConfig.delivery.summary} (T&C apply). Please confirm delivery for my address._`,
     );
   } else {
     lines.push("*Order type:* Pickup from outlet");

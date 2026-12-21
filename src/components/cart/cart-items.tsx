@@ -28,7 +28,7 @@ export function CartItems({ items }: { items: ResolvedCartLine[] }) {
                   </Link>
                 </h3>
                 <p className="mt-0.5 text-sm text-cocoa-500">
-                  {item.variant.label} · {formatPrice(item.variant.price)} each
+                  {item.variant.label} · {formatPrice(item.unitPrice)} each
                 </p>
                 {item.message && (
                   <p className="mt-1 truncate text-sm text-cocoa-700">

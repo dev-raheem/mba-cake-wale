@@ -21,7 +21,7 @@ export function Footer() {
             Cakes, mithai cakes, cookies and namkeens, made to make every moment sweeter.
           </p>
           {(socialLinks.length > 0 || isWhatsAppConfigured) && (
-            <ul className="mt-6 flex items-center gap-2" aria-label="Social media">
+            <ul className="mt-6 flex flex-wrap items-center gap-2" aria-label="Social media">
               {whatsapp && (
                 <li>
                   <a

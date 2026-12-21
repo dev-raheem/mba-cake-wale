@@ -793,26 +793,21 @@ function MiniCake({ ctx, spec }: KindProps) {
   );
 }
 
+/** One tiny cake (Nano Cakes are sold per piece), on a small stand. */
 function NanoCakes({ ctx, spec }: KindProps) {
-  const cakes = [
-    { cx: 146, base: spec.base },
-    { cx: 254, base: lighten(spec.base, 0.35) },
-  ];
+  const cx = 200;
+  const base = spec.base;
   return (
     <g>
-      <ContactShadow ctx={ctx} y={252} rx={140} ry={8} strength={0.3} />
-      <rect x={66} y={228} width={268} height={22} rx={11} fill={ctx.dark ? ref(ctx, "gold") : ref(ctx, "porcelain")} />
-      <rect x={66} y={244} width={268} height={6} rx={3} fill="#1c100a" opacity={0.06} />
-      {cakes.map(({ cx, base }, i) => (
-        <g key={i}>
-          <Cylinder ctx={ctx} cx={cx} top={180} bottom={230} R={46} r={9} side={darken(base, 0.04)} face={lighten(base, 0.12)} />
-          <BeadBorder ctx={ctx} cx={cx} cy={181} R={44} r={8} color={lighten(base, 0.35)} size={3.3} count={10} />
-          <BeadBorder ctx={ctx} cx={cx} cy={226} R={46} r={9} color={spec.accent} size={3} count={11} />
-          {spec.topping === "sprinkles" && <Toppings ctx={ctx} topping="sprinkles" cx={cx} cy={180} R={46} r={9} accent={spec.accent} base={base} />}
-          <line x1={cx} y1={176} x2={cx} y2={146} stroke="#c69a2c" strokeWidth={1.6} />
-          <Heart ctx={ctx} x={cx} y={130} s={2.4} color={i === 0 ? spec.accent : lighten(spec.accent, 0.2)} />
-        </g>
-      ))}
+      <ContactShadow ctx={ctx} y={252} rx={96} ry={8} strength={0.3} />
+      <rect x={112} y={228} width={176} height={22} rx={11} fill={ctx.dark ? ref(ctx, "gold") : ref(ctx, "porcelain")} />
+      <rect x={112} y={244} width={176} height={6} rx={3} fill="#1c100a" opacity={0.06} />
+      <Cylinder ctx={ctx} cx={cx} top={172} bottom={230} R={58} r={11} side={darken(base, 0.04)} face={lighten(base, 0.12)} />
+      <BeadBorder ctx={ctx} cx={cx} cy={173} R={56} r={10} color={lighten(base, 0.35)} size={3.6} count={12} />
+      <BeadBorder ctx={ctx} cx={cx} cy={226} R={58} r={11} color={spec.accent} size={3.3} count={13} />
+      {spec.topping === "sprinkles" && <Toppings ctx={ctx} topping="sprinkles" cx={cx} cy={172} R={58} r={11} accent={spec.accent} base={base} />}
+      <line x1={cx} y1={168} x2={cx} y2={134} stroke="#c69a2c" strokeWidth={1.8} />
+      <Heart ctx={ctx} x={cx} y={116} s={2.8} color={spec.accent} />
     </g>
   );
 }

@@ -7,6 +7,8 @@ import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import type { Product } from "@/data/catalog-types";
 import { addToCart, MAX_MESSAGE_LENGTH, MAX_QUANTITY } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
+import { useLivePrices } from "@/lib/live-config";
+import { unitPrice } from "@/lib/pricing";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 
@@ -18,8 +20,10 @@ export function AddToCart({ product }: { product: Product }) {
   const [message, setMessage] = useState("");
   const [added, setAdded] = useState(false);
 
+  const prices = useLivePrices();
+  const priceOf = (item: (typeof product.variants)[number]) => unitPrice(prices, product.slug, item);
   const variant = product.variants.find((item) => item.id === variantId) ?? product.variants[0];
-  const total = variant.price * quantity;
+  const total = priceOf(variant) * quantity;
   const isWeight = product.variants.some((item) => /kg|g$/.test(item.label));
 
   function add() {
@@ -59,7 +63,7 @@ export function AddToCart({ product }: { product: Product }) {
                     className="sr-only"
                   />
                   <span className="text-base font-bold">{item.label}</span>
-                  <span className={cn("text-sm", selected ? "text-gold-300" : "text-cocoa-500")}>{formatPrice(item.price)}</span>
+                  <span className={cn("text-sm", selected ? "text-gold-300" : "text-cocoa-500")}>{formatPrice(priceOf(item))}</span>
                   {selected && <Check className="absolute top-2.5 right-2.5 size-4 text-gold-300" aria-hidden="true" />}
                 </label>
               );

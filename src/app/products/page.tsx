@@ -9,7 +9,7 @@ import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/components/ui/cn";
 import { collectionThemes } from "@/components/product/collection-theme";
-import { ProductCard } from "@/components/product/product-card";
+import { ProductGrid } from "@/components/product/product-grid";
 
 export const metadata: Metadata = {
   title: "Our Products: Signature Cakes, Mehman Nawazi & Mr. Cookie",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: { url: "/products" },
 };
 
-const featuredCakeSlugs = ["rasmalai-cake", "royal-gold-designer", "nano-heart-for-two", "kids-mini-pastry-box"];
+const featuredCakeSlugs = ["rasmalai-cake", "royal-gold-designer", "nano-cake-for-couples", "kids-mini-pastry-box"];
 
 function CollectionSection({ id }: { id: CollectionId }) {
   const collection = collections.find((item) => item.id === id)!;
@@ -61,13 +61,13 @@ function CollectionSection({ id }: { id: CollectionId }) {
             </ButtonLink>
           )}
         </div>
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {items.map((product) => (
-            <li key={product.slug}>
-              <ProductCard product={product} tone={theme.cardTone} />
-            </li>
-          ))}
-        </ul>
+        <ProductGrid
+          products={items}
+          // Signature Cakes shows a few favourites here; the Cakes page lists them all.
+          addedFrom={id === "signature-cakes" ? undefined : { collection: id }}
+          tone={theme.cardTone}
+          className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        />
       </Container>
     </section>
   );

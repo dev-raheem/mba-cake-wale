@@ -89,6 +89,9 @@ export function MobileActionBar() {
   const whatsapp = whatsappGreetingUrl();
   const cartCount = hydrated ? count : 0;
 
+  // The admin page has its own bottom bar for saving.
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <>
       {/* Keeps the end of the page clear of the bar. */}

@@ -47,7 +47,7 @@ export function OfferPopup() {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (pathname === "/cart") return;
+    if (pathname === "/cart" || pathname.startsWith("/admin")) return;
     const today = todayInIndia();
     if (today > specialOffer.day || wasDismissed()) return;
     const id = window.setTimeout(() => {

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Info } from "lucide-react";
+import { BadgePercent, Info } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { cakeCategoryIds, getCategory, getProductsByCategory } from "@/data/products";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
-import { ProductCard } from "@/components/product/product-card";
+import { ProductGrid } from "@/components/product/product-grid";
 import { CategoryFilter, CategoryFilterFallback } from "@/components/product/category-filter";
 
 export const metadata: Metadata = {
@@ -60,13 +60,18 @@ export default function CakesPage() {
                   </h2>
                   <p className="text-sm text-cocoa-500">{category.short}</p>
                 </div>
-                <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {items.map((product) => (
-                    <li key={product.slug}>
-                      <ProductCard product={product} />
-                    </li>
-                  ))}
-                </ul>
+                {category.note && (
+                  <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-orange-50 px-3.5 py-1.5 text-xs font-semibold text-orange-800 ring-1 ring-orange-200">
+                    <BadgePercent className="size-3.5 shrink-0" aria-hidden="true" />
+                    {category.note}
+                  </p>
+                )}
+                <ProductGrid
+                  products={items}
+                  addedFrom={{ category: category.id }}
+                  className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  empty={<p className="mt-8 text-sm text-cocoa-500">New {category.name.toLowerCase()} coming soon.</p>}
+                />
               </section>
             );
           })}

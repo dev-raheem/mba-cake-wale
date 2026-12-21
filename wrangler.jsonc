@@ -1,8 +1,10 @@
 {
-  // Cloudflare Workers static-assets deployment of the Next.js static export (`out/`).
+  // The Next.js static export (`out/`) plus a small order server (worker/index.ts)
+  // for /api/*: order numbers, promo codes, live prices and the admin page.
   // Deploy with: npm run deploy
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mba-cake-wale",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-08",
   // Custom domains: Cloudflare creates the DNS records and HTTPS certificates.
   // The workers.dev address stays on, so links shared earlier keep working.
@@ -13,7 +15,21 @@
   "workers_dev": true,
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    // Pages and files are served straight from out/. The API runs code, and so
+    // do product pages: old addresses redirect, admin-added products get a page.
+    "run_worker_first": ["/api/*", "/products/*"]
+  },
+  // Orders, prices and promo codes. Tables: migrations/ (npm run db:migrate).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mba-cake-wale",
+      "database_id": "975cfce4-ab44-41e0-8ad7-2343307ba76b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
 }

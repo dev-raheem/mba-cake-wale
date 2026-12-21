@@ -3,7 +3,8 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, PackageOpen, RotateCcw, ShieldCheck, Smartphone, Store, Truck } from "lucide-react";
-import { getProduct } from "@/data/products";
+import { findLiveProduct } from "@/lib/catalog";
+import { useCatalogChanges } from "@/lib/live-config";
 import {
   firstName,
   formatMobile,
@@ -105,13 +106,15 @@ function placedOn(iso: string) {
 function OrderCard({ order }: { order: SavedOrder }) {
   const router = useRouter();
   const [unavailable, setUnavailable] = useState(false);
+  const catalog = useCatalogChanges();
   const enquiry = orderEnquiryUrl(order.orderNo);
   const delivery = order.method === "delivery";
 
   function orderAgain() {
     let added = 0;
     for (const item of order.items) {
-      if (!getProduct(item.slug)?.variants.some((variant) => variant.id === item.variantId)) continue;
+      const product = findLiveProduct(catalog, item.slug);
+      if (!product || product.hidden || !product.variants.some((variant) => variant.id === item.variantId)) continue;
       addToCart({ slug: item.slug, variantId: item.variantId, quantity: item.quantity, message: item.message });
       added += 1;
     }
@@ -145,6 +148,22 @@ function OrderCard({ order }: { order: SavedOrder }) {
         ))}
       </ul>
 
+      {order.coupon && order.discount ? (
+        <div className="flex justify-between gap-4 border-t border-gold-200 pt-3 pb-1 text-sm text-[#1a7a43]">
+          <span>
+            Promo <span className="font-mono font-bold">{order.coupon.code}</span> ({order.coupon.percent}% off)
+          </span>
+          <span className="font-semibold whitespace-nowrap">−{formatPrice(order.discount)}</span>
+        </div>
+      ) : null}
+      {delivery && order.deliveryCharged ? (
+        <div className="flex justify-between gap-4 border-t border-gold-200 pt-3 pb-1 text-sm text-cocoa-700">
+          <span>Delivery charge (Mini & Nano Cakes)</span>
+          <span className="font-semibold whitespace-nowrap">
+            {order.deliveryCharge ? formatPrice(order.deliveryCharge) : "Told on WhatsApp"}
+          </span>
+        </div>
+      ) : null}
       <div className="mt-1 flex items-baseline justify-between border-t border-gold-200 pt-3">
         <span className="text-sm font-bold text-cocoa-900">Estimated total</span>
         <span className="font-display text-2xl text-cocoa-950">{formatPrice(order.total)}</span>

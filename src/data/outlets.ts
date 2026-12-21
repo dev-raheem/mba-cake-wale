@@ -57,9 +57,22 @@ export const collaborationOutlets: { order: string; name: string }[] = [
   { order: "4th Collaboration", name: "Mastan Brothers Store" },
 ];
 
+/**
+ * Online orders for pickup are collected only from this outlet (the
+ * second main outlet, Sutahatti Chauraha). Customers can still walk in
+ * and buy at any outlet.
+ */
+export const pickupOutlet: Outlet = mainOutlets.find((outlet) => outlet.id === "sutahatti-chauraha") ?? mainOutlets[0];
+
 export function formatOutletAddress(outlet: Outlet): string {
   return `${outlet.addressLines.join(", ")}, ${outlet.locality}, ${outlet.region} – ${outlet.postalCode}`;
 }
+
+/** How the pickup outlet is written on orders and in the WhatsApp message. */
+export const pickupOutletText = () => `${pickupOutlet.label}: ${formatOutletAddress(pickupOutlet)}`;
+
+/** "Sutahatti Chauraha", the short name customers know the outlet by. */
+export const pickupOutletShortName = pickupOutlet.name.split("·").pop()?.trim() ?? pickupOutlet.label;
 
 export function outletDirectionsUrl(outlet: Outlet): string {
   if (outlet.geo) {

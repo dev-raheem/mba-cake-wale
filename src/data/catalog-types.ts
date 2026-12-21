@@ -93,6 +93,10 @@ export interface Product {
   allowsMessage?: boolean;
   /** Photo cakes: remind the customer to share their photo on WhatsApp. */
   needsPhoto?: boolean;
+  /** Hidden from the website by the admin (not sold online right now). */
+  hidden?: boolean;
+  /** Added from the admin page rather than this catalogue. */
+  fromAdmin?: boolean;
 }
 
 export interface Category {
@@ -101,6 +105,8 @@ export interface Category {
   short: string;
   collection: CollectionId;
   art: ArtSpec;
+  /** Short rule shown with the category, e.g. that offers don't apply. */
+  note?: string;
 }
 
 export interface Collection {

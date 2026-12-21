@@ -25,7 +25,7 @@ export const collections: Collection[] = [
     eyebrow: "The Signature Collection",
     tagline: "Celebration cakes, baked fresh in Jaunpur.",
     description:
-      "Birthday, anniversary, designer, photo and our much-loved Mithai Cakes, plus Mini Cakes, Nano Cakes for two and Mini Pastries for little ones.",
+      "Birthday, anniversary, designer, photo and our much-loved Mithai Cakes, plus Mini Cakes, Nano Cakes for couples & best friends and Mini Pastries for little ones.",
     href: "/products#signature-cakes",
   },
   {
@@ -47,6 +47,13 @@ export const collections: Collection[] = [
     href: "/products#mr-cookie",
   },
 ];
+
+/**
+ * Mini and Nano Cakes: no discounts or promo codes, and no free home
+ * delivery. Customers buy them at an outlet or pay a delivery charge.
+ * The rule itself lives in src/lib/pricing.ts (SMALL_CAKE_CATEGORIES).
+ */
+const SMALL_CAKE_NOTE = "No discounts or promo codes · Delivery charge applies";
 
 export const categories: Category[] = [
   {
@@ -97,6 +104,7 @@ export const categories: Category[] = [
     short: "Small cakes, big smiles",
     collection: "signature-cakes",
     art: { kind: "mini", base: "#FFF4D6", layer: "#F7D774", accent: "#C8102E", topping: "cherries", background: "cream" },
+    note: SMALL_CAKE_NOTE,
   },
   {
     id: "nano",
@@ -104,6 +112,7 @@ export const categories: Category[] = [
     short: "For couples & best friends",
     collection: "signature-cakes",
     art: { kind: "nano", base: "#F7C6CF", accent: "#D7263D", topping: "hearts", background: "blush" },
+    note: SMALL_CAKE_NOTE,
   },
   {
     id: "mini-pastries",
@@ -376,24 +385,24 @@ const productList: Product[] = [
 
   /* ── Nano Cakes ───────────────────────────────────────────────────────── */
   {
-    slug: "nano-heart-for-two",
-    name: "Nano Heart Cakes for Two",
-    description: "A pair of tiny cakes for couples.",
+    slug: "nano-cake-for-couples",
+    name: "Nano Cake for Couples",
+    description: "A tiny heart-topped cake, made for couples.",
     details:
-      "Two tiny heart-topped cakes, one for each of you. A sweet gesture for date nights and little celebrations.",
+      "One tiny heart-topped nano cake, priced per piece. A sweet gesture for date nights and little celebrations together.",
     category: "nano",
     collection: "signature-cakes",
-    variants: [{ id: "pair", label: "Set of 2", price: 179 }],
+    variants: [{ id: "piece", label: "1 piece", price: 150 }],
     art: { kind: "nano", base: "#F7C6CF", accent: "#D7263D", topping: "hearts", background: "blush" },
   },
   {
-    slug: "best-friends-nano-duo",
-    name: "Best Friends Nano Duo",
-    description: "Two colourful nano cakes for best friends.",
-    details: "A fun pair of nano cakes with sprinkles, made for best friends to share a sweet moment.",
+    slug: "nano-cake-for-best-friends",
+    name: "Nano Cake for Best Friends",
+    description: "A colourful little cake, made for best friends.",
+    details: "One colourful nano cake with sprinkles, priced per piece. Made for best friends to share a sweet moment.",
     category: "nano",
     collection: "signature-cakes",
-    variants: [{ id: "pair", label: "Set of 2", price: 179 }],
+    variants: [{ id: "piece", label: "1 piece", price: 150 }],
     art: { kind: "nano", base: "#F9E3B4", accent: "#E07436", topping: "sprinkles", background: "saffron" },
   },
 
@@ -566,6 +575,12 @@ const productList: Product[] = [
 export const products: Product[] = productList;
 
 /* ── Helpers ────────────────────────────────────────────────────────────── */
+
+/** Product pages that moved to a new address: old slug → new slug (redirected by the server). */
+export const renamedProducts: Record<string, string> = {
+  "nano-heart-for-two": "nano-cake-for-couples",
+  "best-friends-nano-duo": "nano-cake-for-best-friends",
+};
 
 export function getProduct(slug: string): Product | undefined {
   return products.find((product) => product.slug === slug);
