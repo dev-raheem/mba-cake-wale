@@ -13,6 +13,7 @@ import { whatsappGreetingUrl } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/social-icons";
 import { VegMark } from "@/components/ui/veg-mark";
 import { AnnouncementBar } from "./announcement-bar";
+import { InstallAppButton, InstallBar } from "./install-app";
 import { Logo } from "./logo";
 import { ShareAppButton } from "./share-button";
 import { AccountIconLink, AccountMenuCard, AccountPillLink } from "./account-link";
@@ -74,6 +75,7 @@ export function Header() {
 
   return (
     <>
+      <InstallBar />
       <AnnouncementBar />
 
       <header className="sticky top-0 z-50 border-b border-gold-200/50 bg-cream-50/90 backdrop-blur-md supports-[backdrop-filter]:bg-cream-50/90">
@@ -217,6 +219,7 @@ export function Header() {
               )}
             </div>
           )}
+          <InstallAppButton className="mt-3" />
           <ShareAppButton className="mt-3" />
           <p className="mt-auto flex items-center justify-center gap-2 pt-10 text-center text-xs tracking-[0.2em] text-cocoa-500 uppercase">
             <VegMark label={null} className="size-3.5" />

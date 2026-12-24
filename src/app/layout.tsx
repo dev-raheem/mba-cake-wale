@@ -3,6 +3,7 @@ import { Fraunces, Manrope } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { jsonLdScript, siteJsonLd } from "@/lib/seo";
 import { Header } from "@/components/layout/header";
+import { INSTALL_CAPTURE_SCRIPT } from "@/lib/install-capture";
 import { Footer } from "@/components/layout/footer";
 import { MobileActionBar } from "@/components/layout/mobile-action-bar";
 import { OfferPopup } from "@/components/layout/offer-popup";
@@ -64,6 +65,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body>
           before React loads. This ignores those attribute differences on <body> only. */}
       <body className="flex min-h-dvh flex-col" suppressHydrationWarning>
+        {/* Keeps the browser's "install app" offer for our Install button (see src/lib/install-app.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
         <a
           href="#main"
           className="sr-only z-[100] rounded-full bg-cocoa-900 px-5 py-3 text-sm font-semibold text-cream-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

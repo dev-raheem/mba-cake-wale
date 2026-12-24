@@ -31,9 +31,11 @@ function InstagramLink() {
       <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[linear-gradient(45deg,#f58529,#dd2a7b_55%,#8134af)]">
         <InstagramIcon className="size-3 text-white" />
       </span>
-      <span className="sm:hidden">Follow our Insta for offers</span>
-      <span className="hidden sm:inline">Follow our Insta page for latest updates &amp; offers</span>
-      <ChevronRight className="size-3.5 text-gold-400 transition group-hover:translate-x-0.5" aria-hidden="true" />
+      {/* One line on every phone: a little tighter on small screens. */}
+      <span className="text-[9px] tracking-[0.03em] whitespace-nowrap min-[360px]:text-[10px] min-[360px]:tracking-[0.06em] sm:text-xs sm:tracking-[0.14em]">
+        Follow our Insta page for latest updates &amp; offers
+      </span>
+      <ChevronRight className="hidden size-3.5 text-gold-400 transition group-hover:translate-x-0.5 sm:block" aria-hidden="true" />
       <span className="sr-only"> (opens Instagram)</span>
     </a>
   );
@@ -86,7 +88,7 @@ export function AnnouncementBar() {
   return (
     <div className="bg-cocoa-950 text-cream-100">
       <p className="sr-only">{notes.map((note) => note.text).join(". ")}</p>
-      <div className="mx-auto flex h-9 max-w-7xl items-center justify-center gap-6 px-5 text-[10.5px] font-semibold tracking-[0.12em] uppercase sm:px-8 sm:text-xs sm:tracking-[0.14em]">
+      <div className="mx-auto flex h-9 max-w-7xl items-center justify-center gap-6 px-3 text-[10.5px] font-semibold tracking-[0.12em] uppercase sm:px-8 sm:text-xs sm:tracking-[0.14em]">
         {/* Phones and tablets: one message at a time, starting with Instagram. */}
         <div className="lg:hidden">
           <Rotating items={phoneItems} index={tick % phoneItems.length} />
