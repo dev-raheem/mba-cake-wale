@@ -17,6 +17,8 @@ export interface Leader {
   featurePhoto?: string;
   /** Optional short line under the role, e.g. a specialisation. */
   detail?: string;
+  /** Optional personal website: the name on the card links to it. */
+  url?: string;
 }
 
 export const leadership: Leader[] = [
@@ -57,5 +59,6 @@ export const leadership: Leader[] = [
     detail: "Full Stack Developer",
     photo: "/images/leadership/raheem-khan.jpg",
     photoPosition: "50% 15%",
+    url: "https://raheemkhan.com",
   },
 ];

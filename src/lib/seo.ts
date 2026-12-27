@@ -62,6 +62,7 @@ export function siteJsonLd() {
         url: absoluteUrl("/"),
         name: siteConfig.name,
         publisher: { "@id": orgId },
+        creator: { "@type": "Person", name: "Raheem Khan", url: "https://raheemkhan.com" },
         inLanguage: "en-IN",
       },
     ],

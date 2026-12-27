@@ -140,9 +140,17 @@ export function Footer() {
 
       <div className="border-t border-gold-500/15">
         <Container className="flex flex-col items-center justify-between gap-3 py-6 text-center text-xs text-cream-200/55 sm:flex-row sm:text-left">
-          <p>
-            © {siteConfig.name} · 100% Pure Veg · Estd. {siteConfig.established} · {siteConfig.city}, {siteConfig.region}
-          </p>
+          <div>
+            <p>
+              © {siteConfig.name} · 100% Pure Veg · Estd. {siteConfig.established} · {siteConfig.city}, {siteConfig.region}
+            </p>
+            <p className="mt-1">
+              Designed & developed by{" "}
+              <a href="https://raheemkhan.com" target="_blank" rel="noopener" className="text-cream-200/75 transition hover:text-gold-300">
+                Raheem Khan
+              </a>
+            </p>
+          </div>
           <p>*{siteConfig.delivery.summary}. T&C apply.</p>
         </Container>
       </div>
