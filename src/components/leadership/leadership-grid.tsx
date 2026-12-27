@@ -36,7 +36,15 @@ function LeaderCard({ leader }: { leader: Leader }) {
           </div>
         )}
       </div>
-      <h3 className="mt-4 text-base leading-snug font-medium sm:mt-6 sm:text-xl lg:text-[1.35rem]">{leader.name}</h3>
+      <h3 className="mt-4 text-base leading-snug font-medium sm:mt-6 sm:text-xl lg:text-[1.35rem]">
+        {leader.url ? (
+          <a href={leader.url} target="_blank" rel="noopener" className="hover:text-gold-700">
+            {leader.name}
+          </a>
+        ) : (
+          leader.name
+        )}
+      </h3>
       <p className="mt-1 text-[10px] leading-snug font-bold tracking-[0.14em] text-gold-700 uppercase sm:text-xs sm:tracking-[0.22em]">{leader.role}</p>
       {leader.detail && <p className="mt-1.5 text-xs leading-snug text-cocoa-500 sm:text-sm">{leader.detail}</p>}
     </article>
